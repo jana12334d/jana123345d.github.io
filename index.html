@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jana Mufti — Enter if you dare</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#04040c; --bg2:#08080f; --bg3:#0c0c18;
+  --border:#14142a; --border2:#20203a;
+  --accent:#7c6dfa; --accent2:#a48bff;
+  --teal:#00e5cc; --teal2:#00b3a0;
+  --amber:#f0a040; --red:#f05060;
+  --text:#e8e8f0; --muted:#5a5a7a; --muted2:#30304a;
+  --mono:'Space Mono',monospace;
+  --sans:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--sans)}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* ══════════════════════════════
+   LAYER SYSTEM
+══════════════════════════════ */
+#layer-intro,#layer-game,#layer-unlock,#layer-portfolio{
+  position:fixed;inset:0;z-index:10;
+  transition:opacity .8s ease;
+}
+.layer-hidden{opacity:0;pointer-events:none}
+#layer-portfolio{position:relative;z-index:1}
+
+/* grid bg */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(124,109,250,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(124,109,250,.025) 1px,transparent 1px);
+  background-size:44px 44px;
+  pointer-events:none;
+}
+
+/* ══════════════════════════════
+   INTRO SCREEN
+══════════════════════════════ */
+#layer-intro{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--bg);text-align:center;padding:2rem;
+}
+.intro-blink{
+  font-family:var(--mono);font-size:.7rem;
+  color:var(--teal);letter-spacing:.3em;margin-bottom:2rem;
+  display:flex;align-items:center;gap:.5rem;justify-content:center;
+}
+.dot-blink{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--teal);animation:blink 1.2s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.intro-name{
+  font-size:clamp(3rem,10vw,7rem);font-weight:800;
+  letter-spacing:-.04em;line-height:1;margin-bottom:1rem;
+}
+.intro-name span:first-child{color:var(--text)}
+.intro-name span:last-child{
+  color:transparent;-webkit-text-stroke:1.5px var(--accent2);
+}
+.intro-sub{
+  font-family:var(--mono);font-size:.8rem;color:var(--muted);
+  max-width:420px;line-height:1.9;margin-bottom:3rem;
+}
+.intro-sub b{color:var(--accent2);font-weight:400}
+.intro-warning{
+  border:1px solid var(--border2);padding:1.2rem 2rem;
+  max-width:420px;margin-bottom:2.5rem;
+  font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.9;
+}
+.intro-warning .warn-title{
+  color:var(--amber);letter-spacing:.2em;margin-bottom:.6rem;
+}
+.intro-warning span{color:var(--teal)}
+.enter-btn{
+  font-family:var(--mono);font-size:.82rem;letter-spacing:.2em;
+  color:var(--bg);background:var(--teal);border:none;
+  padding:.9rem 2.8rem;cursor:pointer;transition:opacity .2s,transform .2s;
+}
+.enter-btn:hover{opacity:.85;transform:translateY(-2px)}
+
+/* ══════════════════════════════
+   GAME SCREEN
+══════════════════════════════ */
+#layer-game{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+}
+#game-hud{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:1.5rem;
+  padding:.6rem 1.2rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(4,4,12,.9);
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;
+}
+.hud-logo{color:var(--teal);margin-right:auto}
+.hud-stat{color:var(--muted)}
+.hud-stat b{color:var(--text)}
+.secret-dots{display:flex;gap:.4rem}
+.sdot{
+  width:9px;height:9px;border-radius:50%;
+  border:1px solid var(--border2);background:transparent;
+  transition:background .5s,border-color .5s;
+}
+.sdot.lit{background:var(--teal);border-color:var(--teal)}
+
+#game-body{
+  flex:1;display:flex;flex-direction:column;overflow:hidden;
+}
+#maze-wrap{
+  flex:1;position:relative;min-height:0;
+  background:#000;
+}
+#maze-canvas{display:block;width:100%;height:100%}
+
+#game-msg{
+  position:absolute;bottom:1rem;left:50%;
+  transform:translateX(-50%);
+  font-family:var(--mono);font-size:.72rem;
+  color:var(--teal);letter-spacing:.1em;
+  background:rgba(0,0,0,.7);padding:.4rem 1rem;
+  opacity:0;transition:opacity .4s;pointer-events:none;
+  white-space:nowrap;
+}
+
+#game-footer{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem 1.2rem;gap:1rem;
+  border-top:1px solid var(--border);
+  background:rgba(4,4,12,.9);
+}
+.dpad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
+.dp{
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--teal);font-size:1.1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  user-select:none;transition:background .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.dp:active,.dp.held{background:rgba(0,229,204,.1);border-color:var(--teal)}
+.dp-empty{background:transparent!important;border:none!important;pointer-events:none}
+#game-legend{
+  font-family:var(--mono);font-size:.62rem;color:var(--muted);line-height:2;
+  display:flex;flex-direction:column;gap:.15rem;
+}
+.leg-row{display:flex;align-items:center;gap:.4rem}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+#interact-btn{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;
+  color:var(--teal);background:transparent;
+  border:1px solid var(--border2);padding:.5rem .9rem;cursor:pointer;
+  transition:all .2s;align-self:center;
+}
+#interact-btn:hover{border-color:var(--teal);background:rgba(0,229,204,.06)}
+
+/* ══════════════════════════════
+   PUZZLE OVERLAY
+══════════════════════════════ */
+#puzzle-overlay{
+  position:absolute;inset:0;
+  background:rgba(4,4,12,.96);
+  display:none;align-items:center;justify-content:center;z-index:30;
+}
+#puzzle-box{
+  border:1px solid var(--border2);padding:2rem;
+  max-width:360px;width:90%;background:var(--bg2);text-align:center;
+}
+.puz-label{
+  font-family:var(--mono);font-size:.62rem;color:var(--accent2);
+  letter-spacing:.25em;margin-bottom:.8rem;
+}
+.puz-q{
+  font-size:1rem;font-weight:600;color:var(--text);
+  line-height:1.5;margin-bottom:1.5rem;
+}
+.puz-opts{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.puz-opt{
+  font-family:var(--mono);font-size:.72rem;color:var(--muted);
+  background:transparent;border:1px solid var(--border2);
+  padding:.55rem .4rem;cursor:pointer;line-height:1.4;
+  transition:all .2s;
+}
+.puz-opt:hover{border-color:var(--accent);color:var(--accent2)}
+.puz-opt.wrong{border-color:var(--red);color:var(--red);animation:shake .3s}
+.puz-opt.right{border-color:var(--teal);color:var(--teal)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.puz-fb{
+  font-family:var(--mono);font-size:.7rem;
+  margin-top:.9rem;min-height:1.2rem;
+}
+
+/* ══════════════════════════════
+   UNLOCK CINEMATIC
+══════════════════════════════ */
+#layer-unlock{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--bg);text-align:center;padding:2rem;
+}
+.unlock-glitch{
+  font-family:var(--mono);font-size:.7rem;
+  color:var(--teal);letter-spacing:.3em;margin-bottom:2rem;
+  animation:flicker 2s infinite;
+}
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:0}94%{opacity:1}96%{opacity:0}97%{opacity:1}}
+.unlock-title{
+  font-size:clamp(2rem,6vw,4rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1.1;margin-bottom:.75rem;
+}
+.unlock-title span{color:var(--teal)}
+.unlock-sub{
+  font-family:var(--mono);font-size:.75rem;color:var(--muted);
+  margin-bottom:3rem;letter-spacing:.1em;
+}
+.unlock-bars{display:flex;flex-direction:column;gap:.4rem;width:260px;margin-bottom:3rem}
+.unlock-bar-row{display:flex;align-items:center;gap:.75rem;font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+.unlock-bar-row span:first-child{width:80px;text-align:right;letter-spacing:.08em}
+.bar-track{flex:1;height:3px;background:var(--border2);overflow:hidden}
+.bar-fill{height:100%;background:var(--teal);width:0;transition:width 1.2s ease}
+.unlock-cta{
+  font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;
+  color:var(--bg);background:var(--teal);border:none;
+  padding:.9rem 2.8rem;cursor:pointer;transition:opacity .2s;
+}
+.unlock-cta:hover{opacity:.85}
+
+/* ══════════════════════════════
+   PORTFOLIO
+══════════════════════════════ */
+#layer-portfolio{display:none}
+#layer-portfolio.visible{display:block}
+
+/* shared */
+.divider{border:none;border-top:1px solid var(--border);margin:0}
+
+/* nav */
+#pf-nav{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 2.5rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(4,4,12,.88);backdrop-filter:blur(16px);
+}
+.pf-logo{font-family:var(--mono);font-size:.7rem;color:var(--teal);letter-spacing:.12em}
+.pf-logo span{color:var(--muted)}
+.pf-links{display:flex;gap:2rem;list-style:none}
+.pf-links a{
+  font-family:var(--mono);font-size:.65rem;color:var(--muted);
+  text-decoration:none;letter-spacing:.1em;transition:color .2s;
+}
+.pf-links a:hover{color:var(--teal)}
+
+/* hero */
+#pf-hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;padding:8rem 2.5rem 4rem;max-width:900px;
+  position:relative;
+}
+.pf-tag{
+  font-family:var(--mono);font-size:.68rem;color:var(--teal);
+  letter-spacing:.25em;margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.pf-tag::before{
+  content:'';display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:var(--teal);
+  animation:blink 1.4s step-end infinite;
+}
+.pf-name{
+  font-size:clamp(3.5rem,8vw,6.5rem);font-weight:800;
+  line-height:1;letter-spacing:-.03em;margin-bottom:.75rem;
+}
+.pf-name .fn{color:var(--text)}
+.pf-name .ln{color:transparent;-webkit-text-stroke:1px var(--accent2)}
+.pf-sub{
+  font-family:var(--mono);font-size:.82rem;color:var(--muted);
+  max-width:500px;line-height:1.9;margin-bottom:2.5rem;
+}
+.pf-sub b{color:var(--accent2);font-weight:400}
+.pf-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-p{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;
+  color:var(--bg);background:var(--teal);border:none;
+  padding:.72rem 1.75rem;cursor:pointer;text-decoration:none;
+  display:inline-block;transition:opacity .2s,transform .2s;
+}
+.btn-p:hover{opacity:.85;transform:translateY(-1px)}
+.btn-g{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;
+  color:var(--teal);background:transparent;
+  border:1px solid var(--border2);
+  padding:.72rem 1.75rem;cursor:pointer;text-decoration:none;
+  display:inline-block;transition:border-color .2s,transform .2s;
+}
+.btn-g:hover{border-color:var(--teal);transform:translateY(-1px)}
+.pf-corner{
+  position:absolute;right:2.5rem;bottom:4rem;
+  font-family:var(--mono);font-size:.62rem;color:var(--muted2);
+  text-align:right;letter-spacing:.08em;line-height:2.2;
+}
+
+/* sections */
+.pf-section{
+  position:relative;padding:6rem 2.5rem;
+  max-width:1000px;margin:0 auto;
+}
+.sec-label{
+  font-family:var(--mono);font-size:.62rem;color:var(--accent2);
+  letter-spacing:.3em;text-transform:uppercase;margin-bottom:.8rem;
+}
+.sec-title{
+  font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;
+  letter-spacing:-.02em;margin-bottom:2.5rem;line-height:1.1;
+}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.about-text p{color:var(--muted);font-size:.9rem;line-height:1.85;margin-bottom:.9rem}
+.about-text p b{color:var(--text);font-weight:500}
+.code-block{
+  background:var(--bg3);border:1px solid var(--border);
+  padding:1.4rem;font-family:var(--mono);font-size:.72rem;
+  line-height:2;color:var(--muted);
+}
+.kw{color:var(--accent2)}.str{color:var(--teal)}.num{color:var(--amber)}.bool{color:var(--amber)}
+
+/* projects */
+.filter-bar{display:flex;gap:.4rem;margin-bottom:1.8rem;flex-wrap:wrap;align-items:center}
+.f-btn{
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;
+  color:var(--muted);background:transparent;border:1px solid var(--border2);
+  padding:.3rem .85rem;cursor:pointer;transition:all .2s;
+}
+.f-btn.on,.f-btn:hover{border-color:var(--accent);color:var(--accent2);background:rgba(124,109,250,.06)}
+.add-p-btn{
+  margin-left:auto;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;
+  color:var(--teal);background:transparent;border:1px solid var(--teal2);
+  padding:.3rem .85rem;cursor:pointer;transition:all .2s;
+}
+.add-p-btn:hover{background:rgba(0,229,204,.07)}
+#proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.1rem}
+.pcard{
+  background:var(--bg2);border:1px solid var(--border);
+  padding:1.4rem;display:flex;flex-direction:column;gap:.9rem;
+  position:relative;overflow:hidden;
+  transition:border-color .25s,transform .25s;
+}
+.pcard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .3s;
+}
+.pcard:hover::before{transform:scaleX(1)}
+.pcard:hover{border-color:var(--border2);transform:translateY(-2px)}
+.pcard-top{display:flex;justify-content:space-between;align-items:flex-start}
+.p-cat{font-family:var(--mono);font-size:.58rem;color:var(--accent2);letter-spacing:.15em;text-transform:uppercase}
+.p-links{display:flex;gap:.4rem}
+.p-links a{
+  font-family:var(--mono);font-size:.58rem;color:var(--muted);
+  text-decoration:none;border:1px solid var(--border2);padding:.18rem .48rem;
+  transition:color .2s,border-color .2s;
+}
+.p-links a:hover{color:var(--teal);border-color:var(--teal)}
+.p-title{font-size:1rem;font-weight:600;color:var(--text)}
+.p-desc{font-size:.8rem;color:var(--muted);line-height:1.65;flex:1}
+.p-tags{display:flex;flex-wrap:wrap;gap:.28rem}
+.tag{
+  font-family:var(--mono);font-size:.58rem;color:var(--muted);
+  background:var(--bg3);border:1px solid var(--border);padding:.12rem .48rem;
+}
+.edit-btn{
+  position:absolute;top:.6rem;right:.6rem;
+  font-family:var(--mono);font-size:.52rem;color:var(--muted2);
+  background:transparent;border:1px solid var(--border);
+  padding:.12rem .38rem;cursor:pointer;opacity:0;transition:opacity .2s;
+}
+.pcard:hover .edit-btn{opacity:1}
+.edit-btn:hover{color:var(--accent2);border-color:var(--accent)}
+.pcard.featured{grid-column:1/-1;flex-direction:row;align-items:center;gap:2rem;border-color:var(--teal2);background:rgba(0,229,204,.03);padding:2rem}
+.pcard.featured::before{background:var(--teal)}
+.pcard.featured:hover{border-color:var(--teal)}
+.featured-left{flex:1;display:flex;flex-direction:column;gap:.9rem}
+.featured-right{flex-shrink:0;width:160px;height:110px;border:1px solid var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg3);gap:.5rem;text-decoration:none}
+.featured-badge{font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;color:var(--teal);background:rgba(0,229,204,.08);border:1px solid var(--teal2);padding:.18rem .6rem;display:inline-block}
+.live-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--teal);margin-right:.35rem;animation:blink 1.2s step-end infinite}
+.featured-open{font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;color:var(--bg);background:var(--teal);border:none;padding:.45rem 1rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:opacity .2s;align-self:flex-start}
+.featured-open:hover{opacity:.82}
+.featured-icon{font-size:1.8rem;line-height:1}
+.featured-icon-label{font-family:var(--mono);font-size:.58rem;color:var(--muted);letter-spacing:.1em}
+@media(max-width:680px){.pcard.featured{flex-direction:column}.featured-right{width:100%;height:60px;flex-direction:row}}
+
+/* resume */
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+.res-col h3{
+  font-family:var(--mono);font-size:.65rem;color:var(--teal);
+  letter-spacing:.2em;margin-bottom:1.2rem;
+  padding-bottom:.45rem;border-bottom:1px solid var(--border);
+}
+.edu-block,.exp-block{
+  border-left:2px solid var(--border2);padding-left:.9rem;margin-bottom:1.4rem;
+}
+.e-school,.e-role{font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:.12rem}
+.e-deg,.e-co{font-size:.75rem;color:var(--accent2);margin-bottom:.12rem}
+.e-period{font-family:var(--mono);font-size:.62rem;color:var(--muted2);margin-bottom:.35rem}
+.e-gpa{font-family:var(--mono);font-size:.62rem;color:var(--teal)}
+.e-desc{font-size:.76rem;color:var(--muted);line-height:1.65}
+.sk-group{margin-bottom:.9rem}
+.sk-label{font-family:var(--mono);font-size:.6rem;color:var(--muted2);letter-spacing:.08em;margin-bottom:.35rem}
+.sk-tags{display:flex;flex-wrap:wrap;gap:.28rem}
+.cert-list,.ach-list{list-style:none;margin-top:.3rem}
+.cert-list li,.ach-list li{
+  font-family:var(--mono);font-size:.7rem;color:var(--muted);
+  padding:.3rem 0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.45rem;
+}
+.cert-list li::before{content:'▸';color:var(--accent2);font-size:.58rem}
+.ach-list li::before{content:'★';color:var(--teal);font-size:.58rem}
+.exp-btn{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;
+  color:var(--teal);background:transparent;border:1px solid var(--teal2);
+  padding:.48rem 1.1rem;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.35rem;
+  transition:background .2s;margin-top:1.2rem;
+}
+.exp-btn:hover{background:rgba(0,229,204,.07)}
+
+/* gallery */
+#gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.9rem}
+.gal-item{
+  aspect-ratio:4/3;overflow:hidden;
+  border:1px solid var(--border);background:var(--bg3);
+  position:relative;cursor:pointer;
+}
+.gal-item img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:grayscale(40%) brightness(.8);
+  transition:transform .4s,filter .4s;
+}
+.gal-item:hover img{transform:scale(1.06);filter:none}
+.gal-over{
+  position:absolute;inset:0;background:rgba(124,109,250,.28);
+  opacity:0;transition:opacity .3s;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.62rem;color:#fff;letter-spacing:.1em;
+}
+.gal-item:hover .gal-over{opacity:1}
+.add-gal-btn{
+  aspect-ratio:4/3;border:1px dashed var(--border2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.4rem;font-family:var(--mono);font-size:.65rem;color:var(--muted2);
+  cursor:pointer;background:transparent;border-radius:0;transition:all .2s;
+}
+.add-gal-btn:hover{border-color:var(--teal2);color:var(--teal)}
+
+/* contact */
+#pf-contact{text-align:center}
+.contact-desc{
+  font-size:.88rem;color:var(--muted);max-width:440px;
+  margin:0 auto 2.5rem;line-height:1.9;
+}
+.contact-links{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap}
+.cl{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;
+  color:var(--text);text-decoration:none;
+  border:1px solid var(--border2);padding:.55rem 1.4rem;
+  display:inline-flex;align-items:center;gap:.4rem;
+  transition:all .2s;
+}
+.cl:hover{border-color:var(--teal);color:var(--teal)}
+
+/* footer */
+#pf-footer{
+  border-top:1px solid var(--border);padding:1.4rem 2.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+#pf-footer p{font-family:var(--mono);font-size:.6rem;color:var(--muted2);letter-spacing:.08em}
+
+/* ══════════════════════════════
+   MODALS
+══════════════════════════════ */
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(4,4,12,.93);
+  align-items:center;justify-content:center;padding:1rem;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  padding:2rem;width:100%;max-width:500px;
+  max-height:90vh;overflow-y:auto;
+}
+.modal h2{
+  font-family:var(--mono);font-size:.78rem;color:var(--teal);
+  letter-spacing:.2em;margin-bottom:1.4rem;text-transform:uppercase;
+}
+.frow{margin-bottom:.9rem}
+.frow label{
+  display:block;font-family:var(--mono);font-size:.62rem;
+  color:var(--muted);letter-spacing:.08em;margin-bottom:.35rem;
+}
+.frow input,.frow textarea,.frow select{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--mono);font-size:.75rem;
+  padding:.55rem .7rem;outline:none;transition:border-color .2s;
+}
+.frow input:focus,.frow textarea:focus,.frow select:focus{border-color:var(--accent)}
+.frow textarea{min-height:76px;resize:vertical}
+.frow select option{background:var(--bg2)}
+.mact{display:flex;gap:.6rem;margin-top:1.4rem;justify-content:flex-end}
+.m-cancel{
+  font-family:var(--mono);font-size:.68rem;color:var(--muted);
+  background:transparent;border:1px solid var(--border2);
+  padding:.46rem 1.1rem;cursor:pointer;transition:color .2s;
+}
+.m-cancel:hover{color:var(--text)}
+.m-save{
+  font-family:var(--mono);font-size:.68rem;color:var(--bg);
+  background:var(--teal);border:none;padding:.46rem 1.2rem;
+  cursor:pointer;transition:opacity .2s;
+}
+.m-save:hover{opacity:.85}
+.m-del{
+  font-family:var(--mono);font-size:.68rem;color:var(--red);
+  background:transparent;border:1px solid rgba(240,80,96,.3);
+  padding:.46rem 1.1rem;cursor:pointer;margin-right:auto;
+}
+.m-del:hover{background:rgba(240,80,96,.1)}
+.tag-hint{font-family:var(--mono);font-size:.58rem;color:var(--muted2);margin-top:.25rem}
+.up-zone{
+  border:1px dashed var(--border2);padding:1.2rem;
+  text-align:center;cursor:pointer;transition:border-color .2s;
+}
+.up-zone:hover{border-color:var(--teal2)}
+.up-zone p{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.up-zone span{color:var(--teal)}
+#gal-file{display:none}
+.up-prev{margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.35rem}
+.up-prev img{width:58px;height:58px;object-fit:cover;border:1px solid var(--border2)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:2rem;left:50%;
+  transform:translateX(-50%) translateY(3rem);
+  background:var(--bg3);border:1px solid var(--teal2);
+  color:var(--teal);font-family:var(--mono);font-size:.7rem;
+  letter-spacing:.1em;padding:.6rem 1.4rem;z-index:400;
+  opacity:0;transition:all .3s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:680px){
+  .pf-links{display:none}
+  #pf-hero{padding:5rem 1rem 3rem}
+  .pf-section{padding:3.5rem 1rem}
+  .about-grid,.res-grid{grid-template-columns:1fr}
+  .pf-corner{display:none}
+  #pf-footer{flex-direction:column;gap:.4rem;text-align:center}
+  #game-legend{display:none}
+}
+
+/* ══ SCROLL ANIMATIONS ══ */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-36px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(36px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+.reveal-scale{opacity:0;transform:scale(.93);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal-scale.visible{opacity:1;transform:scale(1)}
+.stagger>*{opacity:0;transform:translateY(22px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+.stagger.visible>*:nth-child(1){opacity:1;transform:none;transition-delay:.04s}
+.stagger.visible>*:nth-child(2){opacity:1;transform:none;transition-delay:.13s}
+.stagger.visible>*:nth-child(3){opacity:1;transform:none;transition-delay:.22s}
+.stagger.visible>*:nth-child(4){opacity:1;transform:none;transition-delay:.31s}
+.stagger.visible>*:nth-child(5){opacity:1;transform:none;transition-delay:.40s}
+.stagger.visible>*:nth-child(6){opacity:1;transform:none;transition-delay:.49s}
+.stagger.visible>*:nth-child(n+7){opacity:1;transform:none;transition-delay:.55s}
+.tag-pop{opacity:0;transform:scale(.75) translateY(8px);display:inline-block;
+  transition:opacity .35s ease,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.tag-pop.visible{opacity:1;transform:scale(1) translateY(0)}
+.code-cursor{display:inline-block;width:2px;height:1em;background:var(--teal);
+  vertical-align:text-bottom;animation:cur-blink .8s step-end infinite}
+@keyframes cur-blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ══ WORLD ROOMS ══ */
+.wbtn{font-family:var(--mono);font-size:.6rem;color:var(--muted);background:transparent;border:none;cursor:pointer;letter-spacing:.1em;transition:color .2s;padding:.2rem 0;border-bottom:1px solid transparent}
+.wbtn:hover,.wbtn.wa{color:var(--teal);border-bottom-color:var(--teal)}
+.wroom{position:absolute;inset:0;transform-style:preserve-3d;display:flex;align-items:center;justify-content:center;transition:transform 1.1s cubic-bezier(.77,0,.18,1),opacity 1.1s ease}
+.wroom.active{transform:translateZ(0);opacity:1}
+.wroom.hidden-r{transform:translateX(130vw) rotateY(-20deg);opacity:0;pointer-events:none}
+.wroom.hidden-l{transform:translateX(-130vw) rotateY(20deg);opacity:0;pointer-events:none}
+.wroom.hidden-b{transform:translateZ(-1000px);opacity:0;pointer-events:none}
+.r-back{position:absolute;inset:0;transform:translateZ(-480px);background:linear-gradient(#0d0d1e 1px,transparent 1px),linear-gradient(90deg,#0d0d1e 1px,transparent 1px),#0a0a1e;background-size:55px 55px,55px 55px,auto;border:1px solid #14142e}
+.r-left{position:absolute;width:480px;height:100vh;left:0;transform-origin:left;transform:rotateY(90deg) translateZ(0);background:#0d0d22;border:1px solid #14142e}
+.r-right{position:absolute;width:480px;height:100vh;right:0;transform-origin:right;transform:rotateY(-90deg) translateZ(0);background:#0d0d22;border:1px solid #14142e}
+.r-floor{position:absolute;width:100vw;height:560px;bottom:0;transform-origin:bottom;transform:rotateX(90deg) translateZ(0);background:linear-gradient(#0d0d1e 1px,transparent 1px),linear-gradient(90deg,#0d0d1e 1px,transparent 1px),#04040e;background-size:70px 70px}
+.r-ceil{position:absolute;width:100vw;height:560px;top:0;transform-origin:top;transform:rotateX(-90deg) translateZ(0);background:#060610}
+.r-ceil::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38%;height:5px;background:#00e5cc;box-shadow:0 0 40px 10px rgba(0,229,204,.25)}
+.wroom-c{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;max-width:min(880px,92vw);max-height:88vh;overflow:hidden}
+.wlabel{font-size:.58rem;color:var(--teal);letter-spacing:.35em;text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+.wlabel::before,.wlabel::after{content:'';flex:1;height:1px;background:var(--border2);display:block;min-width:30px}
+.wrtitle{font-family:var(--sans);font-size:clamp(1.6rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;color:var(--text);margin-bottom:.2rem;text-align:center}
+.wscroll{overflow-y:auto;max-height:52vh;padding-right:.4rem;width:100%}
+.wscroll::-webkit-scrollbar{width:2px}
+.wscroll::-webkit-scrollbar-thumb{background:var(--border2)}
+.wdoors{display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center}
+.wdoor{display:flex;flex-direction:column;align-items:center;gap:.4rem;cursor:pointer;transition:transform .3s}
+.wdoor:hover{transform:translateY(-4px)}
+.wdoor-f{width:64px;height:92px;border:1px solid var(--border2);background:var(--bg2);position:relative;overflow:hidden;transition:border-color .3s,background .3s}
+.wdoor:hover .wdoor-f{border-color:var(--teal);background:rgba(0,229,204,.06)}
+.wdoor-f::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.wdoor:hover .wdoor-f::before{transform:scaleX(1)}
+.wdoor-i{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);font-size:1.3rem;opacity:.45;transition:opacity .3s}
+.wdoor:hover .wdoor-i{opacity:1}
+.wdoor-l{font-size:.56rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;transition:color .3s}
+.wdoor:hover .wdoor-l{color:var(--teal)}
+.wcard{background:var(--bg2);border:1px solid var(--border);padding:1rem;display:flex;flex-direction:column;gap:.55rem;cursor:pointer;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.wcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.wcard:hover::before{transform:scaleX(1)}
+.wcard:hover{border-color:var(--border2);transform:translateY(-2px)}
+.featured-wcard{grid-column:1/-1;flex-direction:row;align-items:center;gap:1.2rem;border-color:var(--teal2);background:rgba(0,229,204,.03);cursor:pointer}
+.featured-wcard:hover{border-color:var(--teal)}
+.wtag{font-size:.55rem;color:var(--muted);background:var(--bg3);border:1px solid var(--border);padding:.1rem .38rem}
+.ldot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--teal);margin-right:.3rem;animation:blink 1.2s step-end infinite}
+.wclink{font-size:.68rem;letter-spacing:.1em;color:var(--text);text-decoration:none;border:1px solid var(--border2);padding:.5rem 1.1rem;display:inline-flex;align-items:center;gap:.35rem;transition:border-color .2s,color .2s}
+.wclink:hover{border-color:var(--teal);color:var(--teal)}
+.wcol-h{font-size:.6rem;color:var(--teal);letter-spacing:.18em;margin-bottom:.8rem;padding-bottom:.35rem;border-bottom:1px solid var(--border)}
+.wblock{border-left:2px solid var(--border2);padding-left:.75rem;margin-bottom:1rem}
+.wb-t{font-size:.8rem;color:var(--text);margin-bottom:.1rem}
+.wb-s{font-size:.66rem;color:var(--accent);margin-bottom:.1rem}
+.wb-p{font-size:.6rem;color:var(--muted2);margin-bottom:.28rem}
+.wb-d{font-size:.64rem;color:var(--muted);line-height:1.65}
+.wsk{margin-bottom:.65rem}
+.wsk-l{font-size:.57rem;color:var(--muted2);letter-spacing:.08em;margin-bottom:.28rem}
+.wli{font-size:.64rem;color:var(--muted);padding:.22rem 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.4rem}
+.wli::before{content:'▸';color:var(--accent);font-size:.55rem}
+@media(max-width:680px){
+  .wroom-c{max-width:96vw}
+  .wscroll{max-height:48vh}
+  #world-hud .wbtn:not(:first-child):not(:last-child){display:none}
+  .featured-wcard{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div id="layer-intro">
+  <div class="intro-blink"><div class="dot-blink"></div>system_online</div>
+  <h1 class="intro-name">
+    <span>Jana </span><span>Mufti</span>
+  </h1>
+  <p class="intro-sub">
+    I build <b>intelligent systems</b>.<br>
+    CS student at Effat University —<br>
+    <b>Artificial Intelligence</b> & <b>Cybersecurity</b>.
+  </p>
+  <div class="intro-warning">
+    <div class="warn-title">// ACCESS PROTOCOL //</div>
+    My portfolio is not free to access.<br>
+    You must navigate a <span>maze</span> and solve <span>3 puzzles</span><br>
+    to prove you belong here.<br><br>
+    Use the <span>arrow buttons</span> to move.<br>
+    Find the <span>yellow "?"</span> secrets — solve each puzzle.<br>
+    Then reach the <span>cyan door "⬡"</span>.
+  </div>
+  <button class="enter-btn" onclick="startMaze()">[ Enter the Maze ]</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="layer-game" class="layer-hidden">
+  <div id="game-hud">
+    <span class="hud-logo">jana_mufti.portfolio</span>
+    <span class="hud-stat">zone: <b id="h-zone">entry</b></span>
+    <span class="hud-stat">secrets: <b id="h-sec">0/3</b></span>
+    <div class="secret-dots">
+      <div class="sdot" id="sd0"></div>
+      <div class="sdot" id="sd1"></div>
+      <div class="sdot" id="sd2"></div>
+    </div>
+  </div>
+
+  <div id="game-body">
+    <div id="maze-wrap">
+      <canvas id="maze-canvas"></canvas>
+      <div id="game-msg"></div>
+
+      <!-- puzzle overlay -->
+      <div id="puzzle-overlay">
+        <div id="puzzle-box">
+          <div class="puz-label" id="puz-label"></div>
+          <div class="puz-q" id="puz-q"></div>
+          <div class="puz-opts" id="puz-opts"></div>
+          <div class="puz-fb" id="puz-fb"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-footer">
+      <div class="dpad">
+        <div class="dp dp-empty"></div>
+        <div class="dp" id="d-up" onpointerdown="md('up')" onpointerup="mu('up')" onpointerleave="mu('up')">↑</div>
+        <div class="dp dp-empty"></div>
+        <div class="dp" id="d-left" onpointerdown="md('left')" onpointerup="mu('left')" onpointerleave="mu('left')">←</div>
+        <div class="dp" id="d-down" onpointerdown="md('down')" onpointerup="mu('down')" onpointerleave="mu('down')">↓</div>
+        <div class="dp" id="d-right" onpointerdown="md('right')" onpointerup="mu('right')" onpointerleave="mu('right')">→</div>
+      </div>
+      <div id="game-legend">
+        <div class="leg-row"><div class="leg-dot" style="background:#f0a040"></div><span>secret — solve puzzle</span></div>
+        <div class="leg-row"><div class="leg-dot" style="background:#00e5cc"></div><span>exit — goal</span></div>
+        <div class="leg-row"><div class="leg-dot" style="background:#7c6dfa"></div><span>you</span></div>
+      </div>
+      <button id="interact-btn" onclick="doInteract()">interact<br>[ space ]</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ UNLOCK CINEMATIC ══ -->
+<div id="layer-unlock" class="layer-hidden">
+  <div class="unlock-glitch">// ACCESS GRANTED //</div>
+  <h2 class="unlock-title">You made it.<br><span>Welcome.</span></h2>
+  <p class="unlock-sub">Decrypting portfolio... please wait.</p>
+  <div class="unlock-bars">
+    <div class="unlock-bar-row"><span>identity</span><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
+    <div class="unlock-bar-row"><span>projects</span><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
+    <div class="unlock-bar-row"><span>skills</span><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
+    <div class="unlock-bar-row"><span>contact</span><div class="bar-track"><div class="bar-fill" data-w="100"></div></div></div>
+  </div>
+  <button class="unlock-cta" onclick="enterPortfolio()">[ View Portfolio ]</button>
+</div>
+
+<!-- ══ PORTFOLIO ══ -->
+<!-- ══ WORLD (ROOMS) ══ -->
+<div id="layer-world" style="display:none;position:fixed;inset:0;z-index:10">
+
+<!-- TRANSITION FLASH -->
+<div id="room-transition" style="position:fixed;inset:0;z-index:80;background:#020208;opacity:0;pointer-events:none;transition:opacity .45s ease"></div>
+
+<!-- PARTICLES -->
+<canvas id="particles" style="position:fixed;inset:0;z-index:1;pointer-events:none"></canvas>
+
+<!-- HUD -->
+<div id="world-hud" style="position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.6rem 1.5rem;border-bottom:1px solid #14142e;background:rgba(2,2,8,.88);backdrop-filter:blur(12px);font-family:'Space Mono',monospace">
+  <div style="font-size:.65rem;color:#00e5cc;letter-spacing:.12em"><span style="color:#4a4a6a">jana_mufti</span>.portfolio</div>
+  <div style="display:flex;gap:1rem">
+    <button class="wbtn" onclick="goRoom('lobby')">Lobby</button>
+    <button class="wbtn" onclick="goRoom('r-about')">About</button>
+    <button class="wbtn" onclick="goRoom('r-projects')">Projects</button>
+    <button class="wbtn" onclick="goRoom('r-resume')">Resume</button>
+    <button class="wbtn" onclick="goRoom('r-contact')">Contact</button>
+  </div>
+</div>
+
+<!-- BACK -->
+<button id="back-btn" onclick="goRoom('lobby')" style="display:none;position:fixed;bottom:1.5rem;left:1.5rem;z-index:50;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.12em;color:#4a4a6a;background:rgba(2,2,8,.8);border:1px solid #1e1e3a;padding:.45rem .9rem;cursor:pointer;align-items:center;gap:.4rem;transition:color .2s,border-color .2s">← lobby</button>
+
+<!-- WORLD CONTAINER -->
+<div id="world" style="position:fixed;inset:0;perspective:800px;perspective-origin:50% 45%">
+
+  <!-- LOBBY -->
+  <div class="wroom active" id="lobby">
+    <div class="r-back"></div><div class="r-left"></div><div class="r-right"></div><div class="r-floor"></div><div class="r-ceil"></div>
+    <div class="wroom-c">
+      <div class="wlabel">// welcome</div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:clamp(2rem,7vw,5rem);font-weight:800;letter-spacing:-.03em;line-height:1;text-align:center;margin-bottom:.5rem">
+        <span style="color:#e8e8f4">Jana </span><span style="color:transparent;-webkit-text-stroke:1px #a48bff">Mufti</span>
+      </h1>
+      <p style="font-size:.7rem;color:#4a4a6a;letter-spacing:.18em;margin-bottom:.3rem">Computer Science · AI · Cybersecurity</p>
+      <p style="font-size:.6rem;color:#2a2a44;letter-spacing:.1em;margin-bottom:2rem">Effat University — Jeddah, SA</p>
+      <p style="font-size:.62rem;color:#4a4a6a;margin-bottom:1.5rem;letter-spacing:.08em">choose a room ↓</p>
+      <div class="wdoors">
+        <div class="wdoor" onclick="goRoom('r-about')"><div class="wdoor-f"><div class="wdoor-i">👤</div></div><div class="wdoor-l">About</div></div>
+        <div class="wdoor" onclick="goRoom('r-projects')"><div class="wdoor-f"><div class="wdoor-i">⚡</div></div><div class="wdoor-l">Projects</div></div>
+        <div class="wdoor" onclick="goRoom('r-resume')"><div class="wdoor-f"><div class="wdoor-i">📋</div></div><div class="wdoor-l">Resume</div></div>
+        <div class="wdoor" onclick="goRoom('r-contact')"><div class="wdoor-f"><div class="wdoor-i">✉</div></div><div class="wdoor-l">Contact</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="wroom hidden-r" id="r-about">
+    <div class="r-back"></div><div class="r-left"></div><div class="r-right"></div><div class="r-floor"></div><div class="r-ceil"></div>
+    <div class="wroom-c" style="width:100%">
+      <div class="wlabel">// room 01</div>
+      <div class="wrtitle">Who I Am</div>
+      <div class="wscroll">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1rem">
+          <div style="color:#4a4a6a;font-size:.7rem;line-height:2">
+            <p>I am a <b style="color:#e8e8f4;font-weight:400">Computer Science student at Effat University</b>, bridging the gap between building intelligent agents and securing the infrastructure they run on.</p><br>
+            <p>My focus is <b style="color:#e8e8f4;font-weight:400">Artificial Intelligence and Cybersecurity</b>. I'm curious about how systems "think" — and how they can be broken and protected.</p><br>
+            <p>Beyond the terminal, I shoot <b style="color:#e8e8f4;font-weight:400">photography</b> and love <b style="color:#e8e8f4;font-weight:400">video games</b>. The best engineers think both logically and creatively.</p>
+          </div>
+          <div id="code-box" style="background:#08081a;border:1px solid #1e1e3a;padding:1.2rem;font-size:.68rem;line-height:2;color:#4a4a6a;overflow:hidden;min-height:200px"></div>
+        </div>
+      </div>
+      <div class="wdoors" style="margin-top:1.5rem">
+        <div class="wdoor" onclick="goRoom('lobby')"><div class="wdoor-f"><div class="wdoor-i">🏠</div></div><div class="wdoor-l">← Lobby</div></div>
+        <div class="wdoor" onclick="goRoom('r-projects')"><div class="wdoor-f"><div class="wdoor-i">⚡</div></div><div class="wdoor-l">Projects →</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="wroom hidden-r" id="r-projects">
+    <div class="r-back"></div><div class="r-left"></div><div class="r-right"></div><div class="r-floor"></div><div class="r-ceil"></div>
+    <div class="wroom-c" style="width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:.3rem">
+        <div class="wlabel" style="margin-bottom:0">// room 02</div>
+        <button onclick="openAddProj()" style="font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.1em;color:#00e5cc;background:transparent;border:1px solid #00b3a0;padding:.3rem .8rem;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(0,229,204,.08)'" onmouseout="this.style.background='transparent'">+ Add Project</button>
+      </div>
+      <div class="wrtitle">Selected Work</div>
+      <div class="wscroll">
+        <div id="proj-room-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;margin-top:1rem">
+          <!-- AI SECURITY LAB — FEATURED (static, always first) -->
+          <div class="wcard featured-wcard" style="grid-column:1/-1;cursor:pointer" onclick="openLabModal()">
+            <div style="flex:1;display:flex;flex-direction:column;gap:.6rem">
+              <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+                <span style="font-size:.52rem;color:#00e5cc;background:rgba(0,229,204,.1);border:1px solid #00b3a0;padding:.15rem .5rem;display:inline-block"><span class="ldot"></span>INTERACTIVE DEMO</span>
+                <span style="font-size:.52rem;color:#a48bff;letter-spacing:.12em">AI · Security · Neural Networks</span>
+              </div>
+              <div style="font-size:1.15rem;color:#e8e8f4;font-weight:700">AI Security Lab</div>
+              <div style="font-size:.66rem;color:#4a4a6a;line-height:1.8">A live interactive lab: neural network training, password entropy analyzer, network attack simulation, and a cybersecurity AI assistant.</div>
+              <div style="display:flex;flex-wrap:wrap;gap:.22rem">
+                <span class="wtag">Neural Networks</span><span class="wtag">Cybersecurity</span><span class="wtag">Anomaly Detection</span><span class="wtag">AI Safety</span>
+              </div>
+            </div>
+            <div style="flex-shrink:0;width:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
+                <div style="width:42px;height:42px;border:1px solid #1e1e3a;background:#08081a;display:flex;align-items:center;justify-content:center;font-size:1rem">🧠</div>
+                <div style="width:42px;height:42px;border:1px solid #1e1e3a;background:#08081a;display:flex;align-items:center;justify-content:center;font-size:1rem">🔐</div>
+                <div style="width:42px;height:42px;border:1px solid #1e1e3a;background:#08081a;display:flex;align-items:center;justify-content:center;font-size:1rem">🌐</div>
+                <div style="width:42px;height:42px;border:1px solid #1e1e3a;background:#08081a;display:flex;align-items:center;justify-content:center;font-size:1rem">🤖</div>
+              </div>
+              <div style="font-size:.5rem;color:#00e5cc;letter-spacing:.1em">[ launch lab ]</div>
+            </div>
+          </div>
+          <!-- dynamic cards injected here by JS -->
+          <div id="proj-dynamic"></div>
+        </div>
+      </div>
+      <div class="wdoors" style="margin-top:1.5rem">
+        <div class="wdoor" onclick="goRoom('r-about')"><div class="wdoor-f"><div class="wdoor-i">👤</div></div><div class="wdoor-l">← About</div></div>
+        <div class="wdoor" onclick="goRoom('r-resume')"><div class="wdoor-f"><div class="wdoor-i">📋</div></div><div class="wdoor-l">Resume →</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUME -->
+  <div class="wroom hidden-r" id="r-resume">
+    <div class="r-back"></div><div class="r-left"></div><div class="r-right"></div><div class="r-floor"></div><div class="r-ceil"></div>
+    <div class="wroom-c" style="width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:.3rem">
+        <div class="wlabel" style="margin-bottom:0">// room 03</div>
+        <div style="display:flex;gap:.4rem">
+          <button onclick="openAddExp()" style="font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.1em;color:#00e5cc;background:transparent;border:1px solid #00b3a0;padding:.28rem .7rem;cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(0,229,204,.08)'" onmouseout="this.style.background='transparent'">+ Experience</button>
+          <button onclick="openAddSkill()" style="font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.1em;color:#a48bff;background:transparent;border:1px solid #6a5bcc;padding:.28rem .7rem;cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(164,139,255,.08)'" onmouseout="this.style.background='transparent'">+ Skill</button>
+          <button onclick="openAddCert()" style="font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.1em;color:#f0a040;background:transparent;border:1px solid #a06020;padding:.28rem .7rem;cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(240,160,64,.08)'" onmouseout="this.style.background='transparent'">+ Cert / Win</button>
+        </div>
+      </div>
+      <div class="wrtitle">Technical Background</div>
+      <div class="wscroll">
+        <div id="resume-body" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1rem">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+      <div class="wdoors" style="margin-top:1.5rem">
+        <div class="wdoor" onclick="goRoom('r-projects')"><div class="wdoor-f"><div class="wdoor-i">⚡</div></div><div class="wdoor-l">← Projects</div></div>
+        <div class="wdoor" onclick="goRoom('r-contact')"><div class="wdoor-f"><div class="wdoor-i">✉</div></div><div class="wdoor-l">Contact →</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="wroom hidden-r" id="r-contact">
+    <div class="r-back"></div><div class="r-left"></div><div class="r-right"></div><div class="r-floor"></div><div class="r-ceil"></div>
+    <div class="wroom-c" style="text-align:center;width:100%">
+      <div class="wlabel">// room 04 — final</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:clamp(1.6rem,4vw,2.8rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:.8rem">Let's build something<br><span style="color:#00e5cc">intelligent.</span></h2>
+      <div id="contact-desc-wrap" style="position:relative;display:inline-block;margin-bottom:1.2rem">
+        <p id="contact-desc-text" style="font-size:.7rem;color:#4a4a6a;max-width:380px;line-height:1.9">Open to internships and research in AI Safety and Network Security.</p>
+        <button onclick="openContactDescEdit()" style="position:absolute;top:-2px;right:-28px;font-family:'Space Mono',monospace;font-size:.5rem;color:#2a2a44;background:transparent;border:1px solid #14142e;padding:.1rem .3rem;cursor:pointer" onmouseover="this.style.color='#00e5cc'" onmouseout="this.style.color='#2a2a44'">✎</button>
+      </div>
+      <div id="contact-links-wrap" style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem">
+        <!-- rendered by JS -->
+      </div>
+      <button onclick="openAddContact()" style="font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.1em;color:#00e5cc;background:transparent;border:1px solid #00b3a0;padding:.3rem .85rem;cursor:pointer;margin-bottom:1.5rem;transition:background .2s" onmouseover="this.style.background='rgba(0,229,204,.08)'" onmouseout="this.style.background='transparent'">+ Add Link</button>
+      <div class="wdoors">
+        <div class="wdoor" onclick="goRoom('r-resume')"><div class="wdoor-f"><div class="wdoor-i">📋</div></div><div class="wdoor-l">← Resume</div></div>
+        <div class="wdoor" onclick="goRoom('lobby')"><div class="wdoor-f"><div class="wdoor-i">🏠</div></div><div class="wdoor-l">Lobby</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /world -->
+</div><!-- /layer-world -->
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<!-- project modal -->
+<div class="modal-bg" id="m-proj">
+  <div class="modal">
+    <h2 id="m-proj-title">Add New Project</h2>
+    <div class="frow"><label>Name *</label><input id="f-name" type="text" placeholder="e.g. Sentinel AI"></div>
+    <div class="frow"><label>Category *</label><select id="f-cat"><option value="AI">AI</option><option value="Security">Security</option><option value="Systems">Systems</option></select></div>
+    <div class="frow"><label>Description *</label><textarea id="f-desc" placeholder="Brief description..."></textarea></div>
+    <div class="frow"><label>Tech Stack (comma-separated)</label><input id="f-tags" type="text" placeholder="Python, TensorFlow, Docker"><div class="tag-hint">e.g. Python, React, Scikit-learn</div></div>
+    <div class="frow"><label>GitHub Link</label><input id="f-gh" type="url" placeholder="https://github.com/..."></div>
+    <div class="frow"><label>Demo Link</label><input id="f-demo" type="url" placeholder="https://..."></div>
+    <div class="mact">
+      <button class="m-del" id="m-del-btn" style="display:none" onclick="delProject()">Delete</button>
+      <button class="m-cancel" onclick="closeM('m-proj')">Cancel</button>
+      <button class="m-save" onclick="saveProject()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- gallery modal -->
+<div class="modal-bg" id="m-gal">
+  <div class="modal">
+    <h2>Add Photo</h2>
+    <div class="frow"><label>Caption (optional)</label><input id="g-cap" type="text" placeholder="e.g. Street Photography, Riyadh"></div>
+    <div class="frow">
+      <label>Upload Image</label>
+      <div class="up-zone" onclick="document.getElementById('gal-file').click()">
+        <p>Click to upload <span>or use URL below</span></p>
+      </div>
+      <input type="file" id="gal-file" accept="image/*" onchange="prevGal(this)">
+      <div class="up-prev" id="gal-prev"></div>
+    </div>
+    <div class="frow"><label>Or Image URL</label><input id="g-url" type="url" placeholder="https://..."></div>
+    <div class="mact">
+      <button class="m-cancel" onclick="closeM('m-gal')">Cancel</button>
+      <button class="m-save" onclick="saveGal()">Add Photo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════
+   MAZE ENGINE
+══════════════════════════ */
+const COLS=17,ROWS=13;
+let mazeData=[],fog=[],secrets=[],player={x:1,y:1};
+let secFound=0,puzzleDone=new Set(),gameOn=false,pendingPuzzle=null;
+const moveTimers={};
+
+const PUZZLES=[
+  {label:'// DESIGN.RIDDLE //',q:'What is the foundation of good design?',opts:['Beautiful colors','Understanding the user','Expensive fonts','Fancy effects'],ans:1,fb:'✓ The user is the heart of every design.'},
+  {label:'// CREATIVE.RIDDLE //',q:'True creativity comes from...',opts:['Copying the best','Waiting for inspiration','Trial and error','Perfecting on the first try'],ans:2,fb:'✓ Creativity is a journey of experimentation.'},
+  {label:'// VISION.RIDDLE //',q:'What separates a good engineer from a great one?',opts:['Speed of execution','More tools','Seeing what others miss','Quantity of projects'],ans:2,fb:'✓ Vision is the real differentiator.'}
+];
+
+function genMaze(){
+  mazeData=Array.from({length:ROWS},()=>Array(COLS).fill(1));
+  fog=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+  secrets=[];secFound=0;puzzleDone.clear();
+  function carve(x,y){
+    mazeData[y][x]=0;
+    [[0,-2],[2,0],[0,2],[-2,0]].sort(()=>Math.random()-.5).forEach(([dx,dy])=>{
+      const nx=x+dx,ny=y+dy;
+      if(nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&mazeData[ny][nx]===1){
+        mazeData[y+dy/2][x+dx/2]=0;carve(nx,ny);
+      }
+    });
+  }
+  carve(1,1);
+  mazeData[ROWS-2][COLS-2]=4; // exit
+  let placed=0,tries=0;
+  while(placed<3&&tries<300){
+    tries++;
+    const sx=1+Math.floor(Math.random()*(COLS-2));
+    const sy=1+Math.floor(Math.random()*(ROWS-2));
+    if(mazeData[sy][sx]===0&&!(sx<=2&&sy<=2)&&!(sx>=COLS-3&&sy>=ROWS-3)){
+      mazeData[sy][sx]=3;
+      secrets.push({x:sx,y:sy,idx:placed,found:false});
+      placed++;
+    }
+  }
+}
+
+function revealFog(x,y,r=3){
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const nx=x+dx,ny=y+dy;
+    if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS&&Math.sqrt(dx*dx+dy*dy)<=r)
+      fog[ny][nx]=1;
+  }
+}
+
+/* canvas */
+const cv=document.getElementById('maze-canvas');
+const cx=cv.getContext('2d');
+let raf;
+
+function resizeCv(){
+  const wrap=document.getElementById('maze-wrap');
+  cv.width=wrap.clientWidth||600;
+  cv.height=wrap.clientHeight||300;
+}
+
+function drawMaze(){
+  const W=cv.width,H=cv.height;
+  const cw=W/COLS,ch=H/ROWS;
+  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+
+  const t=Date.now()/1000;
+
+  for(let y=0;y<ROWS;y++){
+    for(let x=0;x<COLS;x++){
+      const px=x*cw,py=y*ch,v=mazeData[y][x];
+      if(!fog[y][x]){
+        cx.fillStyle='#010108';cx.fillRect(px,py,cw,ch);continue;
+      }
+      if(v===1){
+        cx.fillStyle='#090916';cx.fillRect(px,py,cw,ch);
+        // circuit lines
+        cx.strokeStyle='#10102a';cx.lineWidth=.5;cx.strokeRect(px,py,cw,ch);
+        if((x+y)%4===0){
+          cx.strokeStyle='#14143a';cx.beginPath();
+          cx.moveTo(px+cw*.5,py);cx.lineTo(px+cw*.5,py+ch);cx.stroke();
+        }
+      } else if(v===0){
+        cx.fillStyle='#03030c';cx.fillRect(px,py,cw,ch);
+        cx.strokeStyle='#0c0c20';cx.lineWidth=.3;cx.strokeRect(px,py,cw,ch);
+      } else if(v===3){
+        cx.fillStyle='#06040a';cx.fillRect(px,py,cw,ch);
+        const g=.55+.45*Math.sin(t*2.5+x+y);
+        cx.fillStyle=`rgba(240,160,50,${.12+.08*g})`;cx.fillRect(px,py,cw,ch);
+        cx.fillStyle=`rgba(240,160,50,${.85+.15*g})`;
+        cx.font=`bold ${Math.floor(ch*.5)}px monospace`;
+        cx.textAlign='center';cx.textBaseline='middle';
+        cx.fillText('?',px+cw/2,py+ch/2);
+      } else if(v===4){
+        cx.fillStyle='#020810';cx.fillRect(px,py,cw,ch);
+        const g2=.5+.5*Math.sin(t*1.8);
+        cx.strokeStyle=`rgba(0,229,204,${.5+.3*g2})`;
+        cx.lineWidth=2;cx.strokeRect(px+2,py+2,cw-4,ch-4);
+        cx.fillStyle=`rgba(0,229,204,${.7+.2*g2})`;
+        cx.font=`bold ${Math.floor(ch*.45)}px monospace`;
+        cx.textAlign='center';cx.textBaseline='middle';
+        cx.fillText('⬡',px+cw/2,py+ch/2+1);
+      }
+    }
+  }
+
+  // player
+  const ppx=player.x*cw+cw/2,ppy=player.y*ch+ch/2;
+  const pr=Math.min(cw,ch)*.28;
+  cx.fillStyle='#7c6dfa';
+  cx.beginPath();cx.arc(ppx,ppy,pr,0,Math.PI*2);cx.fill();
+  const pulse=.35+.2*Math.sin(t*3);
+  cx.strokeStyle=`rgba(164,139,255,${pulse})`;
+  cx.lineWidth=2;cx.beginPath();cx.arc(ppx,ppy,pr+4,0,Math.PI*2);cx.stroke();
+
+  // mini legend overlay
+  cx.fillStyle='rgba(0,0,10,.75)';cx.fillRect(4,4,10,10);
+
+  // vignette
+  const vig=cx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.75);
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.6)');
+  cx.fillStyle=vig;cx.fillRect(0,0,W,H);
+}
+
+function gameLoop(){raf=requestAnimationFrame(gameLoop);if(gameOn)drawMaze();}
+
+/* movement */
+const DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+function canStep(x,y){
+  if(x<0||x>=COLS||y<0||y>=ROWS)return false;
+  return mazeData[y][x]!==1;
+}
+function step(dir){
+  if(!gameOn)return;
+  const[dx,dy]=DIR[dir];
+  const nx=player.x+dx,ny=player.y+dy;
+  if(!canStep(nx,ny))return;
+  player.x=nx;player.y=ny;
+  revealFog(nx,ny,3);
+  updateHUD();
+  checkCell();
+}
+function md(dir){
+  document.getElementById('d-'+dir).classList.add('held');
+  step(dir);
+  moveTimers[dir]=setInterval(()=>step(dir),140);
+}
+function mu(dir){
+  document.getElementById('d-'+dir).classList.remove('held');
+  clearInterval(moveTimers[dir]);
+}
+
+document.addEventListener('keydown',e=>{
+  const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  if(map[e.code]&&!moveTimers[map[e.code]+'_k']){
+    moveTimers[map[e.code]+'_k']=true;md(map[e.code]);
+    e.preventDefault();
+  }
+  if(e.code==='Space'){doInteract();e.preventDefault();}
+});
+document.addEventListener('keyup',e=>{
+  const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  if(map[e.code]){mu(map[e.code]);moveTimers[map[e.code]+'_k']=false;}
+});
+
+function checkCell(){
+  const v=mazeData[player.y][player.x];
+  if(v===3){
+    const s=secrets.find(s=>s.x===player.x&&s.y===player.y&&!s.found);
+    if(s&&!puzzleDone.has(s.idx))triggerPuzzle(s);
+  }
+  if(v===4){
+    if(secFound===3) triggerWin();
+    else gameMsg('Collect all 3 secrets first — find the yellow "?" markers!');
+  }
+}
+
+function doInteract(){
+  checkCell();
+}
+
+function updateHUD(){
+  const zones=['entry','west corridor','central hall','east wing','exit'];
+  const zi=Math.min(4,Math.floor((player.x/COLS)*5));
+  document.getElementById('h-zone').textContent=zones[zi]||'corridor';
+  document.getElementById('h-sec').textContent=`${secFound}/3`;
+}
+
+let msgTimer;
+function gameMsg(m){
+  clearTimeout(msgTimer);
+  const el=document.getElementById('game-msg');
+  el.textContent=m;el.style.opacity=1;
+  msgTimer=setTimeout(()=>el.style.opacity=0,3500);
+}
+
+/* puzzle */
+let activeSec=null,activePuz=null;
+function triggerPuzzle(s){
+  gameOn=false;activeSec=s;
+  const p=PUZZLES[s.idx];activePuz=p;
+  document.getElementById('puz-label').textContent=p.label;
+  document.getElementById('puz-q').textContent=p.q;
+  document.getElementById('puz-fb').textContent='';
+  document.getElementById('puz-fb').style.color='var(--teal)';
+  const opts=document.getElementById('puz-opts');opts.innerHTML='';
+  p.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='puz-opt';b.textContent=o;
+    b.onclick=()=>answerPuz(i,b);opts.appendChild(b);
+  });
+  document.getElementById('puzzle-overlay').style.display='flex';
+}
+
+function answerPuz(i,btn){
+  document.querySelectorAll('.puz-opt').forEach(b=>b.style.pointerEvents='none');
+  const fb=document.getElementById('puz-fb');
+  if(i===activePuz.ans){
+    btn.classList.add('right');fb.style.color='#00e5cc';fb.textContent=activePuz.fb;
+    puzzleDone.add(activeSec.idx);activeSec.found=true;
+    mazeData[activeSec.y][activeSec.x]=0;
+    secFound++;document.getElementById('sd'+(secFound-1)).classList.add('lit');
+    updateHUD();
+    setTimeout(()=>{
+      document.getElementById('puzzle-overlay').style.display='none';
+      gameOn=true;
+      gameMsg(secFound===3
+        ? '✓ All secrets found — reach the cyan door ⬡ to unlock the portfolio!'
+        : `✓ Secret ${secFound}/3 — keep exploring.`
+      );
+    },1800);
+  } else {
+    btn.classList.add('wrong');fb.style.color='var(--red)';fb.textContent='✗ Think again...';
+    setTimeout(()=>{
+      btn.classList.remove('wrong');
+      document.querySelectorAll('.puz-opt').forEach(b=>b.style.pointerEvents='all');
+      fb.textContent='';
+    },900);
+  }
+}
+
+/* win sequence */
+function triggerWin(){
+  gameOn=false;
+  // fade game out
+  const lg=document.getElementById('layer-game');
+  lg.style.opacity=0;
+  setTimeout(()=>{
+    lg.classList.add('layer-hidden');
+    // show unlock
+    const lu=document.getElementById('layer-unlock');
+    lu.classList.remove('layer-hidden');
+    lu.style.opacity=1;
+    // animate bars
+    setTimeout(()=>{
+      document.querySelectorAll('.bar-fill').forEach((b,i)=>{
+        setTimeout(()=>{ b.style.width=b.dataset.w+'%'; },i*250);
+      });
+    },400);
+  },800);
+}
+
+function enterPortfolio(){
+  const lu=document.getElementById('layer-unlock');
+  lu.style.opacity=0;
+  setTimeout(()=>{
+    lu.classList.add('layer-hidden');
+    document.getElementById('layer-portfolio').style.display='block';
+    window.scrollTo(0,0);
+    renderProjects();renderGallery();
+  },700);
+}
+
+/* ══════════════════════════
+   START FLOW
+══════════════════════════ */
+function startMaze(){
+  genMaze();player={x:1,y:1};
+  document.querySelectorAll('.sdot').forEach(d=>d.classList.remove('lit'));
+  revealFog(1,1,3);
+  const li=document.getElementById('layer-intro');
+  const lg=document.getElementById('layer-game');
+  li.style.opacity=0;
+  setTimeout(()=>{
+    li.classList.add('layer-hidden');
+    lg.classList.remove('layer-hidden');
+    lg.style.opacity=1;
+    resizeCv();gameOn=true;
+    updateHUD();
+    gameLoop();
+    gameMsg('Navigate the maze — find the yellow "?" secrets!');
+  },700);
+}
+
+window.addEventListener('resize',()=>{resizeCv();});
+
+/* ══════════════════════════
+   PORTFOLIO DATA
+══════════════════════════ */
+const PROJ_KEY='jana_v2_projects';
+const GAL_KEY='jana_v2_gallery';
+
+const DEFAULT_PROJECTS=[
+  {
+    id:'featured-pararty',name:'Pararty',category:'AI',featured:true,
+    desc:'A WebXR / Augmented Reality experience that places interactive 3D models into the real world through your phone camera. Built with WebXR, Three.js, and real-time AR rendering.',
+    tags:['WebXR','Three.js','AR','JavaScript','3D'],
+    github:'',demo:'https://pararty.com'
+  },
+  {
+    id:'default-1',name:'Sentinel AI',category:'Security',
+    desc:'An anomaly detection system for network traffic that uses unsupervised learning to identify potential zero-day intrusions.',
+    tags:['Python','TensorFlow','Wireshark','Scikit-learn'],
+    github:'https://github.com/jana12334d',demo:'#'
+  }
+];
+
+function loadP(){try{return JSON.parse(localStorage.getItem(PROJ_KEY))||[];}catch{return[];}}
+function saveP(a){localStorage.setItem(PROJ_KEY,JSON.stringify(a));}
+function loadG(){try{return JSON.parse(localStorage.getItem(GAL_KEY))||[];}catch{return[];}}
+function saveG(a){localStorage.setItem(GAL_KEY,JSON.stringify(a));}
+function getP(){const s=loadP();return s.length?s:DEFAULT_PROJECTS;}
+
+let curFilter='all';
+function filterP(cat,btn){
+  curFilter=cat;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');renderProjects();
+}
+
+function renderProjects(){
+  const projs=getP();
+  const list=curFilter==='all'?projs:projs.filter(p=>p.category===curFilter);
+  const g=document.getElementById('proj-grid');
+  if(list.length===0){g.innerHTML=`<p style="font-family:var(--mono);font-size:.72rem;color:var(--muted2)">No projects in this category yet.</p>`;return;}
+  g.innerHTML=list.map(p=>{
+    if(p.featured){
+      return `<div class="pcard featured reveal-scale" data-id="${p.id}">
+        <button class="edit-btn" onclick="openEditP('${p.id}')">edit</button>
+        <div class="featured-left">
+          <div class="pcard-top">
+            <div>
+              <span class="featured-badge"><span class="live-dot"></span>LIVE PROJECT</span>
+              &nbsp;
+              <span class="p-cat" style="display:inline">${p.category}</span>
+            </div>
+          </div>
+          <div>
+            <div class="p-title" style="font-size:1.25rem">${p.name}</div>
+            <div class="p-desc" style="margin-top:.4rem">${p.desc}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+            <a href="${p.demo}" target="_blank" class="featured-open">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Visit pararty.com
+            </a>
+            <div class="p-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+        </div>
+        <a href="${p.demo}" target="_blank" class="featured-right">
+          <div class="featured-icon">🥽</div>
+          <div class="featured-icon-label">WebXR / AR</div>
+          <div style="font-family:var(--mono);font-size:.52rem;color:var(--teal);margin-top:.2rem;letter-spacing:.08em">open experience →</div>
+        </a>
+      </div>`;
+    }
+    return `<div class="pcard" data-id="${p.id}">
+      <button class="edit-btn" onclick="openEditP('${p.id}')">edit</button>
+      <div class="pcard-top">
+        <span class="p-cat">${p.category}</span>
+        <div class="p-links">
+          ${p.github?`<a href="${p.github}" target="_blank">Code</a>`:''}
+          ${p.demo&&p.demo!=='#'?`<a href="${p.demo}" target="_blank">Demo</a>`:''}
+        </div>
+      </div>
+      <div>
+        <div class="p-title">${p.name}</div>
+        <div class="p-desc">${p.desc}</div>
+      </div>
+      <div class="p-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+let editId=null;
+function openAddP(){
+  editId=null;
+  document.getElementById('m-proj-title').textContent='Add New Project';
+  ['f-name','f-desc','f-tags','f-gh','f-demo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value='AI';
+  document.getElementById('m-del-btn').style.display='none';
+  document.getElementById('m-proj').classList.add('open');
+}
+function openEditP(id){
+  const p=getP().find(x=>x.id===id);if(!p)return;
+  editId=id;
+  document.getElementById('m-proj-title').textContent='Edit Project';
+  document.getElementById('f-name').value=p.name;
+  document.getElementById('f-cat').value=p.category;
+  document.getElementById('f-desc').value=p.desc;
+  document.getElementById('f-tags').value=p.tags.join(', ');
+  document.getElementById('f-gh').value=p.github||'';
+  document.getElementById('f-demo').value=p.demo||'';
+  document.getElementById('m-del-btn').style.display='block';
+  document.getElementById('m-proj').classList.add('open');
+}
+function saveProject(){
+  const name=document.getElementById('f-name').value.trim();
+  const desc=document.getElementById('f-desc').value.trim();
+  if(!name||!desc){showToast('Please fill in name and description');return;}
+  let projs=loadP();
+  const proj={
+    id:editId||('p-'+Date.now()),name,
+    category:document.getElementById('f-cat').value,desc,
+    tags:document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    github:document.getElementById('f-gh').value.trim(),
+    demo:document.getElementById('f-demo').value.trim()
+  };
+  if(editId){const i=projs.findIndex(x=>x.id===editId);if(i>-1)projs[i]=proj;else projs.push(proj);}
+  else projs.push(proj);
+  saveP(projs);closeM('m-proj');renderProjects();showToast(editId?'Project updated':'Project added');
+}
+function delProject(){
+  if(!editId)return;
+  saveP(loadP().filter(x=>x.id!==editId));
+  closeM('m-proj');renderProjects();showToast('Project deleted');
+}
+
+/* gallery */
+let pendingDataUrl=null;
+function renderGallery(){
+  const items=loadG();
+  const g=document.getElementById('gal-grid');
+  g.innerHTML=items.map((gi,i)=>`
+    <div class="gal-item" onclick="removeGal(${i})">
+      <img src="${gi.src}" alt="${gi.cap||'Photo'}">
+      <div class="gal-over">${gi.cap||'click to remove'}</div>
+    </div>`).join('')+`
+    <button class="add-gal-btn" onclick="document.getElementById('m-gal').classList.add('open')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Photo
+    </button>`;
+}
+function prevGal(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{pendingDataUrl=e.target.result;document.getElementById('gal-prev').innerHTML=`<img src="${e.target.result}">`;};
+  r.readAsDataURL(f);
+}
+function saveGal(){
+  const src=pendingDataUrl||document.getElementById('g-url').value.trim();
+  if(!src){showToast('Please provide an image');return;}
+  const items=loadG();
+  items.push({src,cap:document.getElementById('g-cap').value.trim()});
+  saveG(items);
+  pendingDataUrl=null;
+  document.getElementById('gal-prev').innerHTML='';
+  document.getElementById('g-cap').value='';
+  document.getElementById('g-url').value='';
+  document.getElementById('gal-file').value='';
+  closeM('m-gal');renderGallery();showToast('Photo added');
+}
+function removeGal(i){
+  if(!confirm('Remove this photo?'))return;
+  const items=loadG();items.splice(i,1);saveG(items);renderGallery();showToast('Photo removed');
+}
+
+/* utils */
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function showToast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+document.querySelectorAll('.modal-bg').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open');}));
+
+/* ══════════════════════════
+   SCROLL REVEAL OBSERVER
+══════════════════════════ */
+function initScrollAnimations(){
+  const targets=document.querySelectorAll(
+    '.reveal,.reveal-left,.reveal-right,.reveal-scale,.stagger,.tag-pop'
+  );
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const el=entry.target;
+        // stagger tag-pops inside a container
+        if(el.classList.contains('tag-pop')){
+          // delay based on sibling index
+          const siblings=[...el.parentElement.querySelectorAll('.tag-pop')];
+          const idx=siblings.indexOf(el);
+          setTimeout(()=>el.classList.add('visible'),idx*55);
+        } else {
+          el.classList.add('visible');
+        }
+        obs.unobserve(el);
+      }
+    });
+  },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+  targets.forEach(el=>obs.observe(el));
+}
+
+/* ══════════════════════════
+   CODE TYPING EFFECT
+══════════════════════════ */
+const CODE_HTML=[
+  '<span class="kw">const</span> jana = {',
+  '&nbsp;&nbsp;name: <span class="str">"Jana Mufti"</span>,',
+  '&nbsp;&nbsp;university: <span class="str">"Effat University"</span>,',
+  '&nbsp;&nbsp;focus: [<span class="str">"AI"</span>, <span class="str">"Security"</span>],',
+  '&nbsp;&nbsp;gpa: <span class="num">3.35</span>,',
+  '&nbsp;&nbsp;creativity: <span class="bool">true</span>,',
+  '&nbsp;&nbsp;location: <span class="str">"Jeddah, SA"</span>,',
+  '&nbsp;&nbsp;interests: [',
+  '&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Photography"</span>,',
+  '&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Video Games"</span>,',
+  '&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"AI Safety"</span>',
+  '&nbsp;&nbsp;]',
+  '};'
+];
+
+let codeTyped=false;
+function startCodeTyping(){
+  if(codeTyped)return;codeTyped=true;
+  const box=document.getElementById('code-typing');
+  if(!box)return;
+  box.innerHTML='<span class="code-cursor"></span>';
+  let lineIdx=0;
+  function typeLine(){
+    if(lineIdx>=CODE_HTML.length){
+      // remove cursor when done
+      const cur=box.querySelector('.code-cursor');
+      if(cur)setTimeout(()=>cur.remove(),800);
+      return;
+    }
+    const cursor=box.querySelector('.code-cursor');
+    // insert line before cursor
+    const lineEl=document.createElement('span');
+    lineEl.innerHTML=CODE_HTML[lineIdx]+'<br>';
+    box.insertBefore(lineEl,cursor);
+    lineIdx++;
+    setTimeout(typeLine,lineIdx<5?110:80);
+  }
+  setTimeout(typeLine,300);
+}
+
+// Watch code block to trigger typing
+function watchCodeBlock(){
+  const box=document.getElementById('code-typing');
+  if(!box)return;
+  const obs=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){startCodeTyping();obs.disconnect();}
+  },{threshold:0.3});
+  obs.observe(box);
+}
+
+// Hook into enterPortfolio to init animations after portfolio is shown
+const _origEnter=enterPortfolio;
+enterPortfolio=function(){
+  const lu=document.getElementById('layer-unlock');
+  lu.style.opacity=0;
+  setTimeout(()=>{
+    lu.classList.add('layer-hidden');
+    openWorldRooms();
+  },700);
+}
+
+/* ══ WORLD ROOM ENGINE ══ */
+let curRoom='lobby';
+const ROOM_ORDER=['lobby','r-about','r-projects','r-resume','r-contact'];
+
+function flashTransition(cb){
+  const t=document.getElementById('room-transition');
+  t.style.opacity=1;
+  setTimeout(()=>{cb();setTimeout(()=>{t.style.opacity=0;},80);},450);
+}
+
+function goRoom(id){
+  if(id===curRoom)return;
+  flashTransition(()=>{
+    const cur=document.getElementById(curRoom);
+    const next=document.getElementById(id);
+    if(!cur||!next)return;
+    const ci=ROOM_ORDER.indexOf(curRoom),ni=ROOM_ORDER.indexOf(id);
+    cur.className='wroom '+(ni>ci?'hidden-l':'hidden-r');
+    next.className='wroom active';
+    curRoom=id;
+    // update hud
+    document.querySelectorAll('.wbtn').forEach(b=>{
+      const txt=b.textContent.toLowerCase();
+      const rid=id.replace('r-','');
+      b.classList.toggle('wa',txt===rid||txt==='lobby'&&id==='lobby');
+    });
+    // back btn
+    const bb=document.getElementById('back-btn');
+    bb.style.display=id==='lobby'?'none':'flex';
+    // code typing
+    if(id==='r-about')startWorldTyping();
+  });
+}
+
+/* particles */
+(function(){
+  const c=document.getElementById('particles');
+  if(!c)return;
+  const x=c.getContext('2d');
+  let pts=[];
+  function init(){c.width=innerWidth;c.height=innerHeight;pts=Array.from({length:55},()=>({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.4+.3,a:Math.random()*.35+.05}));}
+  function draw(){x.clearRect(0,0,c.width,c.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=c.width;if(p.x>c.width)p.x=0;if(p.y<0)p.y=c.height;if(p.y>c.height)p.y=0;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fillStyle='rgba(0,229,204,'+p.a+')';x.fill();});requestAnimationFrame(draw);}
+  init();draw();addEventListener('resize',init);
+})();
+
+/* code typing in about room */
+const W_CODE=[
+  '<span style="color:#a48bff">const</span> jana = {',
+  '&nbsp;&nbsp;name: <span style="color:#00e5cc">"Jana Mufti"</span>,',
+  '&nbsp;&nbsp;university: <span style="color:#00e5cc">"Effat University"</span>,',
+  '&nbsp;&nbsp;focus: [<span style="color:#00e5cc">"AI"</span>, <span style="color:#00e5cc">"Security"</span>],',
+  '&nbsp;&nbsp;gpa: <span style="color:#f0a040">3.35</span>,',
+  '&nbsp;&nbsp;creativity: <span style="color:#f0a040">true</span>,',
+  '&nbsp;&nbsp;location: <span style="color:#00e5cc">"Jeddah, SA"</span>,',
+  '&nbsp;&nbsp;interests: [',
+  '&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#00e5cc">"Photography"</span>,',
+  '&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#00e5cc">"Video Games"</span>,',
+  '&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#00e5cc">"AI Safety"</span>',
+  '&nbsp;&nbsp;]',
+  '};'
+];
+let wCodeDone=false;
+function startWorldTyping(){
+  if(wCodeDone)return;wCodeDone=true;
+  const box=document.getElementById('code-box');
+  if(!box)return;
+  box.innerHTML='<span style="display:inline-block;width:2px;height:.85em;background:#00e5cc;vertical-align:middle;animation:cblink .8s step-end infinite" id="wc"></span>';
+  let i=0;
+  function nxt(){
+    const cur=document.getElementById('wc');
+    if(!cur||i>=W_CODE.length){if(cur)setTimeout(()=>cur.remove(),800);return;}
+    const el=document.createElement('span');el.innerHTML=W_CODE[i]+'<br>';
+    box.insertBefore(el,cur);i++;
+    setTimeout(nxt,i<5?105:78);
+  }
+  setTimeout(nxt,350);
+}
+
+/* open world after maze win */
+function openWorldRooms(){
+  const lw=document.getElementById('layer-world');
+  lw.style.display='block';
+  lw.style.opacity='0';
+  lw.style.transition='opacity .8s ease';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{lw.style.opacity='1';}));
+}
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('layer-world').style.display||document.getElementById('layer-world').style.display==='none')return;
+  if(document.getElementById('lab-modal')?.style.display==='flex')return;
+  const map={'1':'lobby','2':'r-about','3':'r-projects','4':'r-resume','5':'r-contact'};
+  if(map[e.key])goRoom(map[e.key]);
+  if(e.key==='Escape')goRoom('lobby');
+});
+
+</script>
+<!-- ══ ADD / EDIT PROJECT MODAL ══ -->
+<div id="proj-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:460px;padding:1.5rem;font-family:'Space Mono',monospace">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+      <div id="proj-modal-title" style="font-size:.68rem;color:#00e5cc;letter-spacing:.2em">// ADD PROJECT</div>
+      <button onclick="closeProjModal()" style="font-size:.65rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.25rem .6rem;cursor:pointer;font-family:inherit" onmouseover="this.style.color='#f05060'" onmouseout="this.style.color='#4a4a6a'">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.8rem">
+      <div>
+        <div style="font-size:.58rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.3rem">Project Name *</div>
+        <input id="pf-name" type="text" placeholder="e.g. Sentinel AI" style="width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.75rem;padding:.55rem .7rem;outline:none" onfocus="this.style.borderColor='#00e5cc'" onblur="this.style.borderColor='#1e1e3a'">
+      </div>
+      <div>
+        <div style="font-size:.58rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.3rem">Category</div>
+        <select id="pf-cat" style="width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.72rem;padding:.52rem .7rem;outline:none">
+          <option value="AI">AI</option>
+          <option value="Security">Security</option>
+          <option value="Systems">Systems</option>
+          <option value="Research">Research</option>
+          <option value="Web">Web</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:.58rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.3rem">Description *</div>
+        <textarea id="pf-desc" placeholder="Brief description of the project..." style="width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.72rem;padding:.55rem .7rem;outline:none;resize:vertical;min-height:70px" onfocus="this.style.borderColor='#00e5cc'" onblur="this.style.borderColor='#1e1e3a'"></textarea>
+      </div>
+      <div>
+        <div style="font-size:.58rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.3rem">Tech Stack <span style="color:#2a2a44">(comma separated)</span></div>
+        <input id="pf-tags" type="text" placeholder="Python, TensorFlow, Docker" style="width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.72rem;padding:.55rem .7rem;outline:none" onfocus="this.style.borderColor='#00e5cc'" onblur="this.style.borderColor='#1e1e3a'">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+        <div>
+          <div style="font-size:.58rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.3rem">GitHub Link</div>
+          <input id="pf-gh" type="url" placeholder="https://github.com/..." style="width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.68rem;padding:.52rem .6rem;outline:none" onfocus="this.style.borderColor='#00e5cc'" onblur="this.style.borderColor='#1e1e3a'">
+        </div>
+        <div>
+          <div style="font-size:.58rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.3rem">Demo Link</div>
+          <input id="pf-demo" type="url" placeholder="https://..." style="width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.68rem;padding:.52rem .6rem;outline:none" onfocus="this.style.borderColor='#00e5cc'" onblur="this.style.borderColor='#1e1e3a'">
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:.6rem;margin-top:1.2rem;justify-content:flex-end;align-items:center">
+      <button id="pf-del-btn" onclick="deleteProj()" style="display:none;font-family:'Space Mono',monospace;font-size:.62rem;color:#f05060;background:transparent;border:1px solid rgba(240,80,96,.3);padding:.45rem 1rem;cursor:pointer;margin-right:auto" onmouseover="this.style.background='rgba(240,80,96,.1)'" onmouseout="this.style.background='transparent'">Delete</button>
+      <button onclick="closeProjModal()" style="font-family:'Space Mono',monospace;font-size:.62rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.45rem 1rem;cursor:pointer" onmouseover="this.style.color='#e8e8f4'" onmouseout="this.style.color='#4a4a6a'">Cancel</button>
+      <button onclick="saveProj()" style="font-family:'Space Mono',monospace;font-size:.62rem;color:#020209;background:#00e5cc;border:none;padding:.45rem 1.2rem;cursor:pointer;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Save →</button>
+    </div>
+    <div id="pf-err" style="font-size:.6rem;color:#f05060;margin-top:.5rem;display:none">Please fill in name and description.</div>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="room-toast" style="position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(3rem);background:#08081a;border:1px solid #00b3a0;color:#00e5cc;font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:.1em;padding:.55rem 1.3rem;z-index:400;opacity:0;transition:all .3s;pointer-events:none"></div>
+
+<script>
+/* ══ PROJECT MANAGER ══ */
+const PK='jana_room_projects_v1';
+
+const BUILTIN=[{
+  id:'builtin-sentinel',name:'Sentinel AI',category:'Security',
+  desc:'Anomaly detection for network traffic using unsupervised learning to identify zero-day intrusions.',
+  tags:['Python','TensorFlow','Wireshark','Scikit-learn'],
+  github:'https://github.com/jana12334d',demo:''
+}];
+
+function loadRoomProjs(){
+  try{const s=JSON.parse(localStorage.getItem(PK));return s&&s.length?s:BUILTIN;}catch{return BUILTIN;}
+}
+function saveRoomProjs(arr){localStorage.setItem(PK,JSON.stringify(arr));}
+
+function renderRoomProjs(){
+  const projs=loadRoomProjs();
+  const container=document.getElementById('proj-dynamic');
+  if(!container)return;
+  container.style.display='contents';
+  container.innerHTML=projs.map(p=>`
+    <div class="wcard" style="position:relative">
+      <button onclick="openEditProj('${p.id}')" style="position:absolute;top:.5rem;right:.5rem;font-family:'Space Mono',monospace;font-size:.5rem;color:#2a2a44;background:transparent;border:1px solid #14142e;padding:.1rem .35rem;cursor:pointer;opacity:0;transition:opacity .2s" class="proj-edit-hover">edit</button>
+      <div style="font-size:.54rem;color:#a48bff;letter-spacing:.12em">${p.category}</div>
+      <div style="font-size:.9rem;color:#e8e8f4;font-weight:700">${p.name}</div>
+      <div style="font-size:.64rem;color:#4a4a6a;line-height:1.7;flex:1">${p.desc}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.22rem">${p.tags.map(t=>`<span class="wtag">${t}</span>`).join('')}</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        ${p.github?`<a href="${p.github}" target="_blank" style="font-size:.56rem;color:#4a4a6a;text-decoration:none;border:1px solid #1e1e3a;padding:.12rem .42rem;transition:color .2s,border-color .2s" onmouseover="this.style.color='#00e5cc';this.style.borderColor='#00e5cc'" onmouseout="this.style.color='#4a4a6a';this.style.borderColor='#1e1e3a'">Code</a>`:''}
+        ${p.demo?`<a href="${p.demo}" target="_blank" style="font-size:.56rem;color:#4a4a6a;text-decoration:none;border:1px solid #1e1e3a;padding:.12rem .42rem;transition:color .2s,border-color .2s" onmouseover="this.style.color='#00e5cc';this.style.borderColor='#00e5cc'" onmouseout="this.style.color='#4a4a6a';this.style.borderColor='#1e1e3a'">Demo</a>`:''}
+      </div>
+    </div>`).join('')+`
+    <div class="wcard" style="border-style:dashed;align-items:center;justify-content:center;cursor:pointer;min-height:120px" onclick="openAddProj()" onmouseover="this.style.borderColor='#00e5cc'" onmouseout="this.style.borderColor='#1e1e3a'">
+      <div style="text-align:center;color:#2a2a44;font-size:.65rem;letter-spacing:.1em">+ add project</div>
+    </div>`;
+  // show edit buttons on hover
+  container.querySelectorAll('.wcard').forEach(card=>{
+    const btn=card.querySelector('.proj-edit-hover');
+    if(btn){card.addEventListener('mouseenter',()=>btn.style.opacity='1');card.addEventListener('mouseleave',()=>btn.style.opacity='0');}
+  });
+}
+
+let editProjId=null;
+function openAddProj(){
+  editProjId=null;
+  document.getElementById('proj-modal-title').textContent='// ADD PROJECT';
+  document.getElementById('pf-name').value='';
+  document.getElementById('pf-cat').value='AI';
+  document.getElementById('pf-desc').value='';
+  document.getElementById('pf-tags').value='';
+  document.getElementById('pf-gh').value='';
+  document.getElementById('pf-demo').value='';
+  document.getElementById('pf-del-btn').style.display='none';
+  document.getElementById('pf-err').style.display='none';
+  document.getElementById('proj-modal').style.display='flex';
+}
+function openEditProj(id){
+  const p=loadRoomProjs().find(x=>x.id===id);if(!p)return;
+  editProjId=id;
+  document.getElementById('proj-modal-title').textContent='// EDIT PROJECT';
+  document.getElementById('pf-name').value=p.name;
+  document.getElementById('pf-cat').value=p.category;
+  document.getElementById('pf-desc').value=p.desc;
+  document.getElementById('pf-tags').value=p.tags.join(', ');
+  document.getElementById('pf-gh').value=p.github||'';
+  document.getElementById('pf-demo').value=p.demo||'';
+  document.getElementById('pf-del-btn').style.display='block';
+  document.getElementById('pf-err').style.display='none';
+  document.getElementById('proj-modal').style.display='flex';
+}
+function closeProjModal(){document.getElementById('proj-modal').style.display='none';}
+function saveProj(){
+  const name=document.getElementById('pf-name').value.trim();
+  const desc=document.getElementById('pf-desc').value.trim();
+  if(!name||!desc){document.getElementById('pf-err').style.display='block';return;}
+  let projs=loadRoomProjs();
+  if(projs===BUILTIN)projs=[...BUILTIN];
+  const p={
+    id:editProjId||('p-'+Date.now()),name,
+    category:document.getElementById('pf-cat').value,desc,
+    tags:document.getElementById('pf-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    github:document.getElementById('pf-gh').value.trim(),
+    demo:document.getElementById('pf-demo').value.trim()
+  };
+  if(editProjId){const i=projs.findIndex(x=>x.id===editProjId);if(i>-1)projs[i]=p;else projs.push(p);}
+  else projs.push(p);
+  saveRoomProjs(projs);closeProjModal();renderRoomProjs();
+  showRoomToast(editProjId?'Project updated ✓':'Project added ✓');
+}
+function deleteProj(){
+  if(!editProjId)return;
+  saveRoomProjs(loadRoomProjs().filter(x=>x.id!==editProjId));
+  closeProjModal();renderRoomProjs();showRoomToast('Project deleted');
+}
+function showRoomToast(msg){
+  const t=document.getElementById('room-toast');
+  t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(3rem)';},2500);
+}
+// close modal on backdrop click
+document.getElementById('proj-modal').addEventListener('click',e=>{if(e.target===document.getElementById('proj-modal'))closeProjModal();});
+// init on load
+document.addEventListener('DOMContentLoaded',renderRoomProjs);
+setTimeout(renderRoomProjs,500);
+</script>
+
+<!-- ══ RESUME & CONTACT MODALS ══ -->
+<div id="exp-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:440px;padding:1.4rem;font-family:'Space Mono',monospace">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div id="exp-modal-title" style="font-size:.65rem;color:#00e5cc;letter-spacing:.2em">// ADD</div>
+      <button onclick="closeRModal('exp-modal')" style="font-size:.65rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.2rem .55rem;cursor:pointer;font-family:inherit">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.65rem">
+      <div><div class="rml">Role / Title *</div><input id="ef-role" type="text" placeholder="e.g. Security Intern" class="rmi"></div>
+      <div><div class="rml">Organization *</div><input id="ef-org" type="text" placeholder="e.g. CyberDefense Corp" class="rmi"></div>
+      <div><div class="rml">Period</div><input id="ef-period" type="text" placeholder="e.g. Summer 2024" class="rmi"></div>
+      <div><div class="rml">Description</div><textarea id="ef-desc" placeholder="What did you do?" class="rmi" style="min-height:60px;resize:vertical"></textarea></div>
+      <div><div class="rml">Type</div><select id="ef-type" class="rmi"><option value="exp">Experience</option><option value="edu">Education</option></select></div>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;justify-content:flex-end">
+      <button id="ef-del" onclick="deleteResume('exp')" style="display:none;font-family:'Space Mono',monospace;font-size:.6rem;color:#f05060;background:transparent;border:1px solid rgba(240,80,96,.3);padding:.38rem .9rem;cursor:pointer;margin-right:auto">Delete</button>
+      <button onclick="closeRModal('exp-modal')" class="rmcancel">Cancel</button>
+      <button onclick="saveExp()" class="rmsave">Save →</button>
+    </div>
+  </div>
+</div>
+
+<div id="skill-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:400px;padding:1.4rem;font-family:'Space Mono',monospace">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div id="skill-modal-title" style="font-size:.65rem;color:#a48bff;letter-spacing:.2em">// ADD SKILL GROUP</div>
+      <button onclick="closeRModal('skill-modal')" style="font-size:.65rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.2rem .55rem;cursor:pointer;font-family:inherit">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.65rem">
+      <div><div class="rml">Category *</div><input id="sf-cat" type="text" placeholder="e.g. AI / ML" class="rmi"></div>
+      <div><div class="rml">Skills (comma separated) *</div><input id="sf-skills" type="text" placeholder="PyTorch, TensorFlow, Pandas" class="rmi"></div>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;justify-content:flex-end">
+      <button id="sf-del" onclick="deleteResume('skill')" style="display:none;font-family:'Space Mono',monospace;font-size:.6rem;color:#f05060;background:transparent;border:1px solid rgba(240,80,96,.3);padding:.38rem .9rem;cursor:pointer;margin-right:auto">Delete</button>
+      <button onclick="closeRModal('skill-modal')" class="rmcancel">Cancel</button>
+      <button onclick="saveSkill()" class="rmsave">Save →</button>
+    </div>
+  </div>
+</div>
+
+<div id="cert-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:400px;padding:1.4rem;font-family:'Space Mono',monospace">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div id="cert-modal-title" style="font-size:.65rem;color:#f0a040;letter-spacing:.2em">// ADD CERT / WIN</div>
+      <button onclick="closeRModal('cert-modal')" style="font-size:.65rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.2rem .55rem;cursor:pointer;font-family:inherit">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.65rem">
+      <div><div class="rml">Text *</div><input id="cf-text" type="text" placeholder="e.g. AWS Certified Cloud Practitioner" class="rmi"></div>
+      <div><div class="rml">Type</div><select id="cf-type" class="rmi"><option value="cert">Certification</option><option value="ach">Achievement ★</option></select></div>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;justify-content:flex-end">
+      <button id="cf-del" onclick="deleteResume('cert')" style="display:none;font-family:'Space Mono',monospace;font-size:.6rem;color:#f05060;background:transparent;border:1px solid rgba(240,80,96,.3);padding:.38rem .9rem;cursor:pointer;margin-right:auto">Delete</button>
+      <button onclick="closeRModal('cert-modal')" class="rmcancel">Cancel</button>
+      <button onclick="saveCert()" class="rmsave">Save →</button>
+    </div>
+  </div>
+</div>
+
+<div id="contact-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:400px;padding:1.4rem;font-family:'Space Mono',monospace">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div id="contact-modal-title" style="font-size:.65rem;color:#00e5cc;letter-spacing:.2em">// ADD LINK</div>
+      <button onclick="closeRModal('contact-modal')" style="font-size:.65rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.2rem .55rem;cursor:pointer;font-family:inherit">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.65rem">
+      <div><div class="rml">Label *</div><input id="clf-label" type="text" placeholder="e.g. GitHub" class="rmi"></div>
+      <div><div class="rml">URL *</div><input id="clf-url" type="url" placeholder="https://..." class="rmi"></div>
+      <div><div class="rml">Icon / Emoji (optional)</div><input id="clf-icon" type="text" placeholder="e.g. 🌐" class="rmi"></div>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;justify-content:flex-end">
+      <button id="clf-del" onclick="deleteContact()" style="display:none;font-family:'Space Mono',monospace;font-size:.6rem;color:#f05060;background:transparent;border:1px solid rgba(240,80,96,.3);padding:.38rem .9rem;cursor:pointer;margin-right:auto">Delete</button>
+      <button onclick="closeRModal('contact-modal')" class="rmcancel">Cancel</button>
+      <button onclick="saveContact()" class="rmsave">Save →</button>
+    </div>
+  </div>
+</div>
+
+<div id="cdesc-modal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:380px;padding:1.4rem;font-family:'Space Mono',monospace">
+    <div style="font-size:.65rem;color:#00e5cc;letter-spacing:.2em;margin-bottom:.8rem">// EDIT BIO</div>
+    <textarea id="cdesc-input" class="rmi" style="min-height:80px;resize:vertical;width:100%"></textarea>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;justify-content:flex-end">
+      <button onclick="closeRModal('cdesc-modal')" class="rmcancel">Cancel</button>
+      <button onclick="saveContactDesc()" class="rmsave">Save →</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.rml{font-size:.57rem;color:#4a4a6a;letter-spacing:.08em;margin-bottom:.25rem}
+.rmi{width:100%;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.72rem;padding:.48rem .65rem;outline:none;transition:border-color .2s}
+.rmi:focus{border-color:#00e5cc}
+.rmcancel{font-family:'Space Mono',monospace;font-size:.6rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.38rem .9rem;cursor:pointer}
+.rmsave{font-family:'Space Mono',monospace;font-size:.6rem;color:#020209;background:#00e5cc;border:none;padding:.38rem 1.1rem;cursor:pointer}
+</style>
+
+<script>
+/* ══ RESUME DATA ══ */
+const RK={exp:'jana_res_exp',skill:'jana_res_skills',cert:'jana_res_certs'};
+const DEF_EXP=[
+  {id:'e1',type:'edu',role:'Effat University',org:'B.S. Computer Science — AI & Cybersecurity',period:'2023 – Present',desc:'GPA: 3.35 / 4.0'},
+  {id:'e2',type:'exp',role:'Security Intern',org:'CyberDefense Corp',period:'Summer 2024',desc:'Vulnerability assessments of web apps. Automating threat intelligence feeds with Python.'},
+  {id:'e3',type:'exp',role:'Undergraduate Researcher',org:'AI Safety Lab',period:'Jan 2024 – Present',desc:'Adversarial attacks on LLMs. Co-authored paper on prompt injection mitigation.'}
+];
+const DEF_SKILLS=[
+  {id:'s1',cat:'Programming',skills:['Python','C++','JavaScript','TypeScript','Rust','SQL']},
+  {id:'s2',cat:'AI / ML',skills:['PyTorch','TensorFlow','Scikit-learn','Pandas','OpenCV']},
+  {id:'s3',cat:'Security',skills:['Wireshark','Burp Suite','Metasploit','Nmap','Ghidra']},
+  {id:'s4',cat:'Frameworks',skills:['React','Node.js','FastAPI','Docker','Git']}
+];
+const DEF_CERTS=[
+  {id:'c1',type:'cert',text:'CompTIA Security+'},
+  {id:'c2',type:'cert',text:'AWS Certified Cloud Practitioner'},
+  {id:'c3',type:'cert',text:'Google Cybersecurity Professional Certificate'},
+  {id:'c4',type:'ach',text:"Dean's List (All Semesters)"},
+  {id:'c5',type:'ach',text:'1st Place — Effat Hackathon 2024'}
+];
+function loadR(k,def){try{const s=JSON.parse(localStorage.getItem(k));return s&&s.length?s:def;}catch{return def;}}
+function saveR(k,arr){localStorage.setItem(k,JSON.stringify(arr));}
+
+function renderResume(){
+  const body=document.getElementById('resume-body');if(!body)return;
+  const exps=loadR(RK.exp,DEF_EXP),skills=loadR(RK.skill,DEF_SKILLS),certs=loadR(RK.cert,DEF_CERTS);
+  const edus=exps.filter(e=>e.type==='edu'),expsOnly=exps.filter(e=>e.type==='exp');
+  body.innerHTML=`
+  <div>
+    <div class="wcol-h">// Education</div>
+    ${edus.map(e=>`<div class="wblock" style="cursor:pointer" onclick="openEditExp('${e.id}')">
+      <div class="wb-t">${e.role}</div><div class="wb-s">${e.org}</div>
+      <div class="wb-p">${e.period}</div>${e.desc?`<div style="font-size:.6rem;color:#00e5cc">${e.desc}</div>`:''}</div>`).join('')}
+    <div class="wcol-h" style="margin-top:1rem">// Experience</div>
+    ${expsOnly.map(e=>`<div class="wblock" style="cursor:pointer" onclick="openEditExp('${e.id}')">
+      <div class="wb-t">${e.role}</div><div class="wb-s">${e.org}</div>
+      <div class="wb-p">${e.period}</div>${e.desc?`<div class="wb-d">${e.desc}</div>`:''}</div>`).join('')}
+  </div>
+  <div>
+    <div class="wcol-h">// Skills</div>
+    ${skills.map(s=>`<div class="wsk" style="cursor:pointer" onclick="openEditSkill('${s.id}')">
+      <div class="wsk-l">${s.cat} <span style="font-size:.46rem;color:#2a2a44">✎</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:.2rem">${s.skills.map(t=>`<span class="wtag">${t}</span>`).join('')}</div></div>`).join('')}
+    <div class="wcol-h" style="margin-top:1rem">// Certs & Wins</div>
+    ${certs.map(c=>`<div class="wli" style="cursor:pointer;justify-content:space-between;${c.type==='ach'?'color:#00e5cc':''}" onclick="openEditCert('${c.id}')">
+      <span>${c.type==='ach'?'★ ':''} ${c.text}</span><span style="font-size:.46rem;color:#2a2a44">✎</span></div>`).join('')}
+  </div>`;
+}
+
+let editExpId=null,editSkillId=null,editCertId=null;
+function openAddExp(){editExpId=null;['ef-role','ef-org','ef-period','ef-desc'].forEach(i=>document.getElementById(i).value='');document.getElementById('ef-type').value='exp';document.getElementById('ef-del').style.display='none';document.getElementById('exp-modal-title').textContent='// ADD';document.getElementById('exp-modal').style.display='flex';}
+function openEditExp(id){const e=loadR(RK.exp,DEF_EXP).find(x=>x.id===id);if(!e)return;editExpId=id;document.getElementById('ef-role').value=e.role;document.getElementById('ef-org').value=e.org;document.getElementById('ef-period').value=e.period;document.getElementById('ef-desc').value=e.desc||'';document.getElementById('ef-type').value=e.type;document.getElementById('ef-del').style.display='block';document.getElementById('exp-modal-title').textContent='// EDIT';document.getElementById('exp-modal').style.display='flex';}
+function saveExp(){const role=document.getElementById('ef-role').value.trim(),org=document.getElementById('ef-org').value.trim();if(!role||!org)return;let arr=loadR(RK.exp,DEF_EXP);if(arr===DEF_EXP)arr=[...DEF_EXP];const item={id:editExpId||('e-'+Date.now()),type:document.getElementById('ef-type').value,role,org,period:document.getElementById('ef-period').value.trim(),desc:document.getElementById('ef-desc').value.trim()};if(editExpId){const i=arr.findIndex(x=>x.id===editExpId);if(i>-1)arr[i]=item;else arr.push(item);}else arr.push(item);saveR(RK.exp,arr);closeRModal('exp-modal');renderResume();showRoomToast('Saved ✓');}
+function openAddSkill(){editSkillId=null;document.getElementById('sf-cat').value='';document.getElementById('sf-skills').value='';document.getElementById('sf-del').style.display='none';document.getElementById('skill-modal-title').textContent='// ADD SKILL GROUP';document.getElementById('skill-modal').style.display='flex';}
+function openEditSkill(id){const s=loadR(RK.skill,DEF_SKILLS).find(x=>x.id===id);if(!s)return;editSkillId=id;document.getElementById('sf-cat').value=s.cat;document.getElementById('sf-skills').value=s.skills.join(', ');document.getElementById('sf-del').style.display='block';document.getElementById('skill-modal-title').textContent='// EDIT SKILLS';document.getElementById('skill-modal').style.display='flex';}
+function saveSkill(){const cat=document.getElementById('sf-cat').value.trim(),skills=document.getElementById('sf-skills').value.split(',').map(t=>t.trim()).filter(Boolean);if(!cat||!skills.length)return;let arr=loadR(RK.skill,DEF_SKILLS);if(arr===DEF_SKILLS)arr=[...DEF_SKILLS];const item={id:editSkillId||('s-'+Date.now()),cat,skills};if(editSkillId){const i=arr.findIndex(x=>x.id===editSkillId);if(i>-1)arr[i]=item;else arr.push(item);}else arr.push(item);saveR(RK.skill,arr);closeRModal('skill-modal');renderResume();showRoomToast('Saved ✓');}
+function openAddCert(){editCertId=null;document.getElementById('cf-text').value='';document.getElementById('cf-type').value='cert';document.getElementById('cf-del').style.display='none';document.getElementById('cert-modal-title').textContent='// ADD CERT / WIN';document.getElementById('cert-modal').style.display='flex';}
+function openEditCert(id){const c=loadR(RK.cert,DEF_CERTS).find(x=>x.id===id);if(!c)return;editCertId=id;document.getElementById('cf-text').value=c.text;document.getElementById('cf-type').value=c.type;document.getElementById('cf-del').style.display='block';document.getElementById('cert-modal-title').textContent='// EDIT';document.getElementById('cert-modal').style.display='flex';}
+function saveCert(){const text=document.getElementById('cf-text').value.trim();if(!text)return;let arr=loadR(RK.cert,DEF_CERTS);if(arr===DEF_CERTS)arr=[...DEF_CERTS];const item={id:editCertId||('c-'+Date.now()),type:document.getElementById('cf-type').value,text};if(editCertId){const i=arr.findIndex(x=>x.id===editCertId);if(i>-1)arr[i]=item;else arr.push(item);}else arr.push(item);saveR(RK.cert,arr);closeRModal('cert-modal');renderResume();showRoomToast('Saved ✓');}
+function deleteResume(type){const map={exp:{k:RK.exp,def:DEF_EXP,id:()=>editExpId,m:'exp-modal'},skill:{k:RK.skill,def:DEF_SKILLS,id:()=>editSkillId,m:'skill-modal'},cert:{k:RK.cert,def:DEF_CERTS,id:()=>editCertId,m:'cert-modal'}};const{k,def,id,m}=map[type];let arr=loadR(k,def);if(arr===def)arr=[...def];saveR(k,arr.filter(x=>x.id!==id()));closeRModal(m);renderResume();showRoomToast('Deleted');}
+
+/* ══ CONTACT ══ */
+const CK='jana_contact_v2',CDK='jana_cdesc_v2';
+const DEF_LINKS=[
+  {id:'cl1',label:'Email',url:'mailto:jana@example.com',icon:'✉'},
+  {id:'cl2',label:'GitHub',url:'https://github.com/jana12334d',icon:'⌥'},
+  {id:'cl3',label:'LinkedIn',url:'https://linkedin.com/in/jana',icon:'◈'},
+  {id:'cl4',label:'Pararty',url:'https://pararty.com',icon:'🥽'}
+];
+function loadLinks(){try{const s=JSON.parse(localStorage.getItem(CK));return s&&s.length?s:DEF_LINKS;}catch{return DEF_LINKS;}}
+function saveLinks(arr){localStorage.setItem(CK,JSON.stringify(arr));}
+function renderContactLinks(){
+  const wrap=document.getElementById('contact-links-wrap');if(!wrap)return;
+  wrap.innerHTML=loadLinks().map(l=>`
+    <div style="display:inline-flex;align-items:center;gap:.2rem">
+      <a href="${l.url}" target="${l.url.startsWith('mailto')?'_self':'_blank'}" class="wclink">${l.icon?l.icon+' ':''}${l.label}</a>
+      <button onclick="openEditContact('${l.id}')" style="font-family:'Space Mono',monospace;font-size:.5rem;color:#2a2a44;background:transparent;border:none;cursor:pointer;padding:.1rem" onmouseover="this.style.color='#f05060'" onmouseout="this.style.color='#2a2a44'">✕</button>
+    </div>`).join('');}
+let editContactId=null;
+function openAddContact(){editContactId=null;['clf-label','clf-url','clf-icon'].forEach(i=>document.getElementById(i).value='');document.getElementById('clf-del').style.display='none';document.getElementById('contact-modal-title').textContent='// ADD LINK';document.getElementById('contact-modal').style.display='flex';}
+function openEditContact(id){const l=loadLinks().find(x=>x.id===id);if(!l)return;editContactId=id;document.getElementById('clf-label').value=l.label;document.getElementById('clf-url').value=l.url;document.getElementById('clf-icon').value=l.icon||'';document.getElementById('clf-del').style.display='block';document.getElementById('contact-modal-title').textContent='// EDIT LINK';document.getElementById('contact-modal').style.display='flex';}
+function saveContact(){const label=document.getElementById('clf-label').value.trim(),url=document.getElementById('clf-url').value.trim();if(!label||!url)return;let arr=loadLinks();if(arr===DEF_LINKS)arr=[...DEF_LINKS];const item={id:editContactId||('cl-'+Date.now()),label,url,icon:document.getElementById('clf-icon').value.trim()};if(editContactId){const i=arr.findIndex(x=>x.id===editContactId);if(i>-1)arr[i]=item;else arr.push(item);}else arr.push(item);saveLinks(arr);closeRModal('contact-modal');renderContactLinks();showRoomToast('Saved ✓');}
+function deleteContact(){let arr=loadLinks();if(arr===DEF_LINKS)arr=[...DEF_LINKS];saveLinks(arr.filter(x=>x.id!==editContactId));closeRModal('contact-modal');renderContactLinks();showRoomToast('Deleted');}
+function openContactDescEdit(){document.getElementById('cdesc-input').value=localStorage.getItem(CDK)||'Open to internships and research in AI Safety and Network Security.';document.getElementById('cdesc-modal').style.display='flex';}
+function saveContactDesc(){const v=document.getElementById('cdesc-input').value.trim();localStorage.setItem(CDK,v);document.getElementById('contact-desc-text').textContent=v;closeRModal('cdesc-modal');showRoomToast('Saved ✓');}
+
+function closeRModal(id){document.getElementById(id).style.display='none';}
+['exp-modal','skill-modal','cert-modal','contact-modal','cdesc-modal'].forEach(id=>{document.getElementById(id)?.addEventListener('click',e=>{if(e.target===document.getElementById(id))closeRModal(id);});});
+
+setTimeout(()=>{renderResume();renderContactLinks();const d=localStorage.getItem(CDK);if(d)document.getElementById('contact-desc-text').textContent=d;},400);
+</script>
+<div id="lab-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(2,2,8,.96);align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#05050f;border:1px solid #1e1e3a;width:100%;max-width:860px;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column">
+    <!-- modal header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;border-bottom:1px solid #14142e;flex-shrink:0">
+      <div style="font-family:'Space Mono',monospace;font-size:.65rem;color:#00e5cc;letter-spacing:.2em">// AI SECURITY LAB — by Jana Mufti</div>
+      <button onclick="closeLabModal()" style="font-family:'Space Mono',monospace;font-size:.7rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.3rem .7rem;cursor:pointer;transition:all .2s" onmouseover="this.style.color='#f05060';this.style.borderColor='#f05060'" onmouseout="this.style.color='#4a4a6a';this.style.borderColor='#1e1e3a'">✕ close</button>
+    </div>
+    <!-- tabs -->
+    <div style="display:flex;gap:.3rem;padding:.7rem 1.2rem;border-bottom:1px solid #14142e;flex-shrink:0;flex-wrap:wrap">
+      <button class="ltab active" id="ltab-nn" onclick="switchLab('nn')">🧠 Neural Network</button>
+      <button class="ltab" id="ltab-pw" onclick="switchLab('pw')">🔐 Password Analyzer</button>
+      <button class="ltab" id="ltab-net" onclick="switchLab('net')">🌐 Network Monitor</button>
+      <button class="ltab" id="ltab-chat" onclick="switchLab('chat')">🤖 Security AI</button>
+    </div>
+    <!-- panels -->
+    <div style="padding:1.2rem;flex:1">
+
+      <!-- NEURAL NETWORK -->
+      <div id="lpanel-nn" class="lpanel">
+        <div style="font-size:.6rem;color:#4a4a6a;letter-spacing:.1em;margin-bottom:.8rem">Watch a neural network learn in real-time. Each node = neuron. Bright connections = strong weights.</div>
+        <canvas id="lnn-c" style="display:block;width:100%;height:260px;cursor:crosshair;background:#020209;border:1px solid #14142e"></canvas>
+        <div style="display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap;align-items:center">
+          <button class="lbtn" onclick="lnnTrain()">▶ Train Epoch</button>
+          <button class="lbtn" onclick="lnnReset()">↺ Reset</button>
+          <button class="lbtn" id="lauto-btn" onclick="lnnToggleAuto()">⏵ Auto Train</button>
+          <span style="font-size:.6rem;color:#4a4a6a">Epoch: <b id="l-epoch" style="color:#00e5cc">0</b></span>
+          <span style="font-size:.6rem;color:#4a4a6a">Loss: <b id="l-loss" style="color:#00e5cc">—</b></span>
+          <span style="font-size:.6rem;color:#4a4a6a">Accuracy: <b id="l-acc" style="color:#00e5cc">—</b></span>
+        </div>
+        <div id="l-info" style="margin-top:.6rem;font-size:.6rem;color:#4a4a6a;border-left:2px solid #1e1e3a;padding-left:.7rem;line-height:1.8">Click <b style="color:#00e5cc">Train Epoch</b> to start — watch the network learn.</div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div id="lpanel-pw" class="lpanel" style="display:none">
+        <div style="font-size:.6rem;color:#4a4a6a;letter-spacing:.1em;margin-bottom:.8rem">Real-time password security analysis — entropy, crack time estimation, and security checks.</div>
+        <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+          <input id="lpw" type="password" placeholder="type any password..." oninput="lAnalyzePw(this.value)" autocomplete="off" style="flex:1;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.8rem;padding:.6rem .8rem;outline:none">
+          <button class="lbtn" onclick="document.getElementById('lpw').type=document.getElementById('lpw').type==='password'?'text':'password'">show</button>
+        </div>
+        <div style="height:4px;background:#14142e;margin-bottom:.4rem"><div id="lpw-fill" style="height:100%;width:0;transition:width .5s,background .4s"></div></div>
+        <div id="lpw-label" style="font-size:.62rem;color:#4a4a6a;margin-bottom:.8rem">waiting...</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.8rem">
+          <div style="background:#020209;border:1px solid #14142e;padding:.6rem;text-align:center"><div id="lpw-len" style="font-size:1.1rem;font-weight:700;color:#00e5cc">0</div><div style="font-size:.52rem;color:#4a4a6a">length</div></div>
+          <div style="background:#020209;border:1px solid #14142e;padding:.6rem;text-align:center"><div id="lpw-pool" style="font-size:1.1rem;font-weight:700;color:#a48bff">0</div><div style="font-size:.52rem;color:#4a4a6a">char pool</div></div>
+          <div style="background:#020209;border:1px solid #14142e;padding:.6rem;text-align:center"><div id="lpw-ent" style="font-size:1.1rem;font-weight:700;color:#f0a040">0</div><div style="font-size:.52rem;color:#4a4a6a">bits entropy</div></div>
+          <div style="background:#020209;border:1px solid #14142e;padding:.6rem;text-align:center"><div id="lpw-score" style="font-size:1.1rem;font-weight:700;color:#00e5cc">0</div><div style="font-size:.52rem;color:#4a4a6a">score/100</div></div>
+        </div>
+        <div id="lpw-checks" style="display:flex;flex-direction:column;gap:.25rem;margin-bottom:.6rem;font-size:.62rem"></div>
+        <div id="lpw-crack" style="font-size:.68rem;color:#4a4a6a;padding:.6rem;background:#020209;border:1px solid #14142e;border-left:2px solid #f0a040"><b style="color:#f0a040">Crack time:</b> type a password above</div>
+      </div>
+
+      <!-- NETWORK -->
+      <div id="lpanel-net" class="lpanel" style="display:none">
+        <div style="font-size:.6rem;color:#4a4a6a;letter-spacing:.1em;margin-bottom:.8rem">Live network traffic simulation with anomaly detection. Inject attacks to see the IDS respond.</div>
+        <canvas id="lnet-c" style="display:block;width:100%;height:270px;background:#020209;border:1px solid #14142e"></canvas>
+        <div style="display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap">
+          <button class="lbtn" id="lnet-btn" onclick="lToggleNet()" style="border-color:#f05060;color:#f05060">■ Stop</button>
+          <button class="lbtn" onclick="lAttack('ddos')">💀 DDoS</button>
+          <button class="lbtn" onclick="lAttack('mitm')">👁 MITM</button>
+          <button class="lbtn" onclick="lAttack('portscan')">🔍 Port Scan</button>
+        </div>
+        <div id="lnet-log" style="margin-top:.7rem;background:#020209;border:1px solid #14142e;padding:.7rem;height:85px;overflow-y:auto;font-size:.58rem;line-height:2;font-family:'Space Mono',monospace"></div>
+      </div>
+
+      <!-- CHAT -->
+      <div id="lpanel-chat" class="lpanel" style="display:none">
+        <div style="font-size:.6rem;color:#4a4a6a;letter-spacing:.1em;margin-bottom:.6rem">Ask me about cybersecurity, AI safety, neural networks, and vulnerabilities.</div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem">
+          <button class="lchip" onclick="lChip('What is prompt injection?')">Prompt injection?</button>
+          <button class="lchip" onclick="lChip('Explain zero-day vulnerabilities')">Zero-day?</button>
+          <button class="lchip" onclick="lChip('How does adversarial ML work?')">Adversarial ML?</button>
+          <button class="lchip" onclick="lChip('What is AI Safety?')">AI Safety?</button>
+          <button class="lchip" onclick="lChip('Tell me about Sentinel AI')">Sentinel AI?</button>
+        </div>
+        <div id="lchat-area" style="height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;padding:.3rem 0;margin-bottom:.7rem">
+          <div style="align-self:flex-start;max-width:85%">
+            <div style="font-size:.5rem;color:#4a4a6a;margin-bottom:.2rem">JANA_AI</div>
+            <div style="font-size:.68rem;line-height:1.8;padding:.6rem .8rem;background:#08081a;border:1px solid #1e1e3a;border-left:2px solid #00e5cc;color:#e8e8f4">Hello. I'm Jana's Security AI — ask me about cybersecurity, AI safety, neural networks, or her projects.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <input id="lchat-input" style="flex:1;background:#020209;border:1px solid #1e1e3a;color:#e8e8f4;font-family:'Space Mono',monospace;font-size:.7rem;padding:.55rem .8rem;outline:none" placeholder="ask about security, AI, vulnerabilities..." onkeydown="if(event.key==='Enter')lSend()">
+          <button class="lbtn" onclick="lSend()" style="background:#00e5cc;color:#020209;border-color:#00e5cc">Send →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.ltab{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.35rem .8rem;cursor:pointer;transition:all .2s}
+.ltab:hover,.ltab.active{border-color:#00e5cc;color:#00e5cc;background:rgba(0,229,204,.06)}
+.lpanel{animation:fadein .3s ease}
+.lbtn{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.1em;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.35rem .75rem;cursor:pointer;transition:all .2s}
+.lbtn:hover{border-color:#00e5cc;color:#00e5cc}
+.lchip{font-family:'Space Mono',monospace;font-size:.56rem;color:#4a4a6a;background:transparent;border:1px solid #1e1e3a;padding:.2rem .55rem;cursor:pointer;transition:all .2s}
+.lchip:hover{border-color:#00e5cc;color:#00e5cc}
+</style>
+
+<script>
+/* ══ LAB MODAL ══ */
+function openLabModal(){
+  const m=document.getElementById('lab-modal');
+  m.style.display='flex';
+  setTimeout(()=>{lnnInit();lnnDraw();lInitNet();lNetDraw();},100);
+}
+function closeLabModal(){
+  document.getElementById('lab-modal').style.display='none';
+  if(lAutoInt){clearInterval(lAutoInt);lAutoInt=null;}
+  if(lNetRAF){cancelAnimationFrame(lNetRAF);}
+  lNetRunning=false;
+}
+document.getElementById('lab-modal').addEventListener('click',e=>{if(e.target===document.getElementById('lab-modal'))closeLabModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('lab-modal').style.display==='flex')closeLabModal();});
+
+function switchLab(id){
+  document.querySelectorAll('.lpanel').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.ltab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('lpanel-'+id).style.display='block';
+  document.getElementById('ltab-'+id).classList.add('active');
+  if(id==='nn'){setTimeout(()=>lnnDraw(),50);}
+  if(id==='net'){setTimeout(()=>{lResizeNet();lNetRunning=true;lNetDraw();},50);}
+}
+
+/* ── NEURAL NETWORK ── */
+let lnnW=[],lnnB=[],lnnAct=[],lEpoch=0,lAutoInt=null;
+const LLAYERS=[3,5,6,5,2];
+function lnnInit(){
+  lnnW=[];lnnB=[];lnnAct=LLAYERS.map(n=>Array(n).fill(0));lEpoch=0;
+  for(let l=0;l<LLAYERS.length-1;l++){
+    const w=LLAYERS[l+0];const row=[];
+    const wArr=[];
+    for(let i=0;i<LLAYERS[l];i++){const r=[];for(let j=0;j<LLAYERS[l+1];j++)r.push((Math.random()-.5)*2);wArr.push(r);}
+    lnnW.push(wArr);
+    lnnB.push(Array.from({length:LLAYERS[l+1]},()=>(Math.random()-.5)));
+  }
+  document.getElementById('l-epoch').textContent='0';
+  document.getElementById('l-loss').textContent='—';
+  document.getElementById('l-acc').textContent='—';
+}
+function lSigmoid(x){return 1/(1+Math.exp(-x))}
+function lnnForward(){
+  let a=[Array.from({length:LLAYERS[0]},()=>Math.random())];
+  for(let l=0;l<lnnW.length;l++){
+    const nx=[];
+    for(let j=0;j<LLAYERS[l+1];j++){let s=lnnB[l][j];for(let i=0;i<LLAYERS[l];i++)s+=a[l][i]*lnnW[l][i][j];nx.push(lSigmoid(s));}
+    a.push(nx);
+  }
+  lnnAct=a;
+}
+function lnnTrain(){
+  if(!lnnW.length)lnnInit();
+  for(let l=0;l<lnnW.length;l++){
+    for(let i=0;i<lnnW[l].length;i++)for(let j=0;j<lnnW[l][i].length;j++){lnnW[l][i][j]+=(Math.random()-.5)*.08*(1/(lEpoch*.01+1));lnnW[l][i][j]*=.97;}
+    for(let j=0;j<lnnB[l].length;j++)lnnB[l][j]+=(Math.random()-.5)*.04;
+  }
+  lnnForward();lEpoch++;
+  const loss=Math.max(.01,.95*Math.exp(-lEpoch*.018)+(Math.random()*.05));
+  const acc=Math.min(99,Math.floor(50+lEpoch*1.1+Math.random()*3));
+  document.getElementById('l-epoch').textContent=lEpoch;
+  document.getElementById('l-loss').textContent=loss.toFixed(4);
+  document.getElementById('l-acc').textContent=acc+'%';
+  const msgs=['Backpropagating gradients...','Adjusting synaptic weights...','Forward pass complete.','Reducing loss function...','Convergence improving...'];
+  document.getElementById('l-info').innerHTML=msgs[lEpoch%msgs.length]+` <b style="color:#00e5cc">Epoch ${lEpoch}</b>`;
+  lnnDraw();
+}
+function lnnDraw(){
+  const c=document.getElementById('lnn-c');if(!c)return;
+  const x=c.getContext('2d');
+  c.width=c.parentElement?.clientWidth||700;c.height=260;
+  const W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);
+  if(!lnnW.length)lnnInit();
+  const lx=LLAYERS.map((_,i)=>W*(.1+.8*i/(LLAYERS.length-1)));
+  const ly=LLAYERS.map((n,l)=>Array.from({length:n},(_,i)=>H*(.1+.8*i/(n>1?n-1:1))));
+  for(let l=0;l<LLAYERS.length-1;l++)for(let i=0;i<LLAYERS[l];i++)for(let j=0;j<LLAYERS[l+1];j++){
+    const w=lnnW[l][i][j],abs=Math.min(1,Math.abs(w)),act=lnnAct[l]?lnnAct[l][i]||0:0,br=abs*act;
+    x.strokeStyle=w>0?`rgba(0,229,204,${br*.55+.05})`:`rgba(240,80,96,${br*.55+.05})`;
+    x.lineWidth=abs*2.5+.3;x.beginPath();x.moveTo(lx[l],ly[l][i]);x.lineTo(lx[l+1],ly[l+1][j]);x.stroke();
+  }
+  for(let l=0;l<LLAYERS.length;l++)for(let i=0;i<LLAYERS[l];i++){
+    const px=lx[l],py=ly[l][i],act=lnnAct[l]?lnnAct[l][i]||0:0,r=9;
+    const g=x.createRadialGradient(px,py,0,px,py,r*2.5);g.addColorStop(0,`rgba(0,229,204,${act*.4})`);g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r*2.5,0,Math.PI*2);x.fill();
+    x.fillStyle=`rgba(0,229,204,${act*.7+.15})`;x.strokeStyle=`rgba(0,229,204,${act*.5+.3})`;x.lineWidth=1.5;
+    x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();x.stroke();
+    if(lnnAct[l]&&lEpoch>0){x.fillStyle='rgba(0,0,0,.7)';x.font='7px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(act.toFixed(2),px,py);}
+  }
+  const labels=['Input','H1','H2','H3','Output'];
+  x.font='9px monospace';x.textAlign='center';x.textBaseline='top';x.fillStyle='#2a2a44';
+  lx.forEach((px,i)=>x.fillText(labels[i],px,4));
+}
+function lnnReset(){if(lAutoInt){clearInterval(lAutoInt);lAutoInt=null;document.getElementById('lauto-btn').textContent='⏵ Auto Train';}lnnInit();lnnDraw();document.getElementById('l-info').innerHTML='Network reset.';}
+function lnnToggleAuto(){if(lAutoInt){clearInterval(lAutoInt);lAutoInt=null;document.getElementById('lauto-btn').textContent='⏵ Auto Train';}else{lAutoInt=setInterval(lnnTrain,200);document.getElementById('lauto-btn').textContent='⏹ Stop';}}
+
+/* ── PASSWORD ── */
+function lAnalyzePw(pw){
+  const len=pw.length,hl=/[a-z]/.test(pw),hu=/[A-Z]/.test(pw),hn=/[0-9]/.test(pw),hs=/[^a-zA-Z0-9]/.test(pw);
+  let pool=0;if(hl)pool+=26;if(hu)pool+=26;if(hn)pool+=10;if(hs)pool+=32;
+  const entropy=pool>0?Math.round(len*Math.log2(pool)):0;
+  let score=0;
+  if(len>=8)score+=15;if(len>=12)score+=15;if(len>=16)score+=10;
+  if(hl)score+=10;if(hu)score+=10;if(hn)score+=15;if(hs)score+=20;
+  if(entropy>50)score+=5;
+  if(/(.)\1{2,}/.test(pw))score-=15;
+  if(['password','123456','qwerty','abc123'].some(c=>pw.toLowerCase().includes(c)))score-=30;
+  score=Math.max(0,Math.min(100,score));
+  const fill=document.getElementById('lpw-fill'),label=document.getElementById('lpw-label');
+  if(!len){fill.style.width='0';label.style.color='#4a4a6a';label.textContent='waiting...';return;}
+  fill.style.width=score+'%';
+  let col,lt;
+  if(score<25){col='#f05060';lt='CRITICAL';}else if(score<50){col='#f0a040';lt='WEAK';}
+  else if(score<75){col='#f0d040';lt='MODERATE';}else if(score<90){col='#80d060';lt='STRONG';}
+  else{col='#00e5cc';lt='FORTRESS';}
+  fill.style.background=col;label.style.color=col;label.textContent=lt;
+  document.getElementById('lpw-len').textContent=len;
+  document.getElementById('lpw-pool').textContent=pool;
+  document.getElementById('lpw-ent').textContent=entropy;
+  document.getElementById('lpw-score').textContent=score;
+  const checks=[{ok:len>=8,t:'8+ characters'},{ok:len>=12,t:'12+ characters'},{ok:hl,t:'Lowercase'},{ok:hu,t:'Uppercase'},{ok:hn,t:'Numbers'},{ok:hs,t:'Special chars'},{ok:!/(.)\1{2,}/.test(pw),t:'No repeats'},{ok:!['password','123456'].some(c=>pw.toLowerCase().includes(c)),t:'No common patterns'}];
+  document.getElementById('lpw-checks').innerHTML=checks.map(c=>`<div style="display:flex;align-items:center;gap:.4rem;color:${c.ok?'#00e5cc':'#f05060'}"><span>${c.ok?'✓':'✗'}</span>${c.t}</div>`).join('');
+  const combos=Math.pow(pool||1,len),secs=combos/1e10;
+  let ct;
+  if(secs<1)ct='<span style="color:#f05060">Instantly</span>';
+  else if(secs<60)ct=`<span style="color:#f05060">${Math.round(secs)}s</span>`;
+  else if(secs<3600)ct=`<span style="color:#f0a040">${Math.round(secs/60)} min</span>`;
+  else if(secs<86400)ct=`<span style="color:#f0a040">${Math.round(secs/3600)} hrs</span>`;
+  else if(secs<31536000)ct=`<span style="color:#80d060">${Math.round(secs/86400)} days</span>`;
+  else if(secs<3153600000)ct=`<span style="color:#00e5cc">${Math.round(secs/31536000)} yrs</span>`;
+  else ct=`<span style="color:#00e5cc">${(secs/31536000).toExponential(1)} yrs</span>`;
+  document.getElementById('lpw-crack').innerHTML=`<b style="color:#f0a040">GPU crack time:</b> ${ct} — entropy: ${entropy} bits`;
+}
+
+/* ── NETWORK ── */
+let lPkts=[],lNodes=[],lNetRunning=false,lNetRAF,lAttackMode=null,lNetTick=0,lNetLog=[];
+function lInitNet(){
+  const c=document.getElementById('lnet-c');if(!c)return;
+  c.width=c.parentElement?.clientWidth||700;c.height=270;
+  const W=c.width,H=c.height;
+  lNodes=[
+    {x:W*.5,y:H*.18,label:'SERVER',color:'#00e5cc',r:16},
+    {x:W*.15,y:H*.62,label:'CLIENT_A',color:'#a48bff',r:12},
+    {x:W*.35,y:H*.78,label:'CLIENT_B',color:'#a48bff',r:12},
+    {x:W*.5,y:H*.5,label:'ROUTER',color:'#f0a040',r:14},
+    {x:W*.65,y:H*.32,label:'FIREWALL',color:'#f05060',r:13},
+    {x:W*.82,y:H*.62,label:'DB',color:'#00e5cc',r:13},
+    {x:W*.1,y:H*.2,label:'!',color:'#f05060',r:9,hidden:true},
+  ];
+  lPkts=[];lNetRunning=true;
+  lAddLog('SYSTEM','Network online','ok');
+  lAddLog('FIREWALL','IDS active','ok');
+}
+function lResizeNet(){const c=document.getElementById('lnet-c');if(c)c.width=c.parentElement?.clientWidth||700;lInitNet();}
+function lAddLog(src,msg,type){
+  const t=new Date().toTimeString().slice(0,8);
+  lNetLog.unshift({t,src,msg,type});if(lNetLog.length>30)lNetLog.pop();
+  const el=document.getElementById('lnet-log');
+  el.innerHTML=lNetLog.slice(0,6).map(l=>`<div style="display:flex;gap:.5rem"><span style="color:#2a2a44">${l.t}</span><span style="color:${l.type==='ok'?'#00e5cc':l.type==='warn'?'#f0a040':'#f05060'}">[${l.src}]</span><span style="color:#4a4a6a">${l.msg}</span></div>`).join('');
+}
+function lAttack(type){
+  lAttackMode=type;
+  if(type==='ddos'){lAddLog('ALERT','⚠ DDoS detected','bad');lAddLog('FIREWALL','Rate limiting engaged','warn');}
+  else if(type==='mitm'){lAddLog('ALERT','⚠ MITM detected','bad');lNodes[6].hidden=false;}
+  else{lAddLog('ALERT','⚠ Port scan detected','bad');lAddLog('FIREWALL','Blocking scanner','warn');}
+  setTimeout(()=>{lAttackMode=null;lNodes[6].hidden=true;lAddLog('SYSTEM','Threat neutralized','ok');},6000);
+}
+function lToggleNet(){lNetRunning=!lNetRunning;const b=document.getElementById('lnet-btn');b.textContent=lNetRunning?'■ Stop':'▶ Run';if(lNetRunning)lNetDraw();}
+function lSpawn(f,t,col,sz){const fn=lNodes[f],tn=lNodes[t];lPkts.push({x:fn.x,y:fn.y,tx:tn.x,ty:tn.y,p:0,sp:.014+Math.random()*.01,col:col||'#00e5cc',sz:sz||4});}
+function lNetDraw(){
+  if(!lNetRunning){cancelAnimationFrame(lNetRAF);return;}
+  lNetRAF=requestAnimationFrame(lNetDraw);lNetTick++;
+  const c=document.getElementById('lnet-c');if(!c)return;
+  const x=c.getContext('2d'),W=c.width,H=c.height;
+  x.fillStyle='rgba(2,2,9,.2)';x.fillRect(0,0,W,H);
+  if(lNetTick%20===0){const r=[[1,3],[2,3],[3,0],[0,5],[3,4]][Math.floor(Math.random()*5)];lSpawn(r[0],r[1]);}
+  if(lAttackMode==='ddos'&&lNetTick%5===0){lSpawn(6,3,'#f05060',6);lSpawn(6,0,'#f05060',5);}
+  if(lAttackMode==='mitm'&&lNetTick%14===0){lSpawn(1,6,'#f05060',5);lSpawn(6,0,'#f0a040',5);}
+  if(lAttackMode==='portscan'&&lNetTick%10===0){lSpawn(6,[0,3,4,5][lNetTick%4],'#f0a040',3);}
+  [[0,3],[0,4],[0,5],[1,3],[2,3],[3,4],[4,5]].forEach(([a,b])=>{
+    x.strokeStyle='rgba(30,30,58,.5)';x.lineWidth=1;x.beginPath();x.moveTo(lNodes[a].x,lNodes[a].y);x.lineTo(lNodes[b].x,lNodes[b].y);x.stroke();
+  });
+  lPkts=lPkts.filter(p=>{
+    p.p+=p.sp;p.x+=(p.tx-p.x)*p.sp/Math.max(.001,1-p.p+p.sp);p.y+=(p.ty-p.y)*p.sp/Math.max(.001,1-p.p+p.sp);
+    const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.sz*2.5);g.addColorStop(0,p.col);g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.sz*2.5,0,Math.PI*2);x.fill();
+    x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.sz,0,Math.PI*2);x.fill();
+    return p.p<1;
+  });
+  lNodes.forEach(n=>{
+    if(n.hidden)return;
+    const pulse=.6+.4*Math.sin(lNetTick*.05);
+    const g=x.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*3);
+    const rgba=n.color.startsWith('#')?n.color+'40':'rgba(0,229,204,.15)';
+    g.addColorStop(0,n.color+(Math.round(pulse*40).toString(16).padStart(2,'0')));g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=g;x.beginPath();x.arc(n.x,n.y,n.r*3,0,Math.PI*2);x.fill();
+    x.fillStyle=n.color;x.beginPath();x.arc(n.x,n.y,n.r,0,Math.PI*2);x.fill();
+    x.fillStyle='#000';x.font=`bold ${Math.floor(n.r*.75)}px monospace`;x.textAlign='center';x.textBaseline='middle';x.fillText(n.label[0],n.x,n.y);
+    x.fillStyle='#2a2a44';x.font='8px monospace';x.textBaseline='top';x.fillText(n.label,n.x,n.y+n.r+3);
+  });
+}
+
+/* ── CHAT ── */
+const LKB={'prompt injection':'Prompt injection is an attack where malicious input manipulates an AI system\'s behavior by overriding its instructions. My research focuses on mitigation strategies — teaching models to distinguish legitimate instructions from injected ones.','zero-day':'A zero-day vulnerability is a flaw unknown to the vendor — attackers exploit it before a patch exists. During my internship at CyberDefense Corp, I assessed web applications for potential zero-days using Burp Suite and Nmap.','adversarial ml':'Adversarial ML involves crafting inputs that fool ML models. My research explores this — adding imperceptible noise to images can cause neural networks to misclassify a stop sign as a speed limit sign. Dangerous in autonomous systems.','ai safety':'AI Safety ensures AI systems behave as intended as they become more capable. My research focuses on alignment and robustness against adversarial attacks on language models — one of the most important challenges in CS today.','sentinel':'Sentinel AI is my flagship project — an anomaly detection system for network traffic using unsupervised learning to identify zero-day intrusions. Built with Python, TensorFlow, tested with Wireshark captures.','neural':'Neural networks are layers of interconnected nodes that learn by adjusting weights through backpropagation. The visualizer tab shows this live — each epoch reduces loss as the network finds patterns.','cybersecurity':'Cybersecurity protects systems from digital attacks. My focus: network security (Wireshark, Nmap), web pentesting (Burp Suite, Metasploit), and AI-powered anomaly detection like my Sentinel AI project.'};
+function lGetResp(msg){const m=msg.toLowerCase();for(const[k,v]of Object.entries(LKB)){if(m.includes(k))return v;}if(m.includes('hello')||m.includes('hi'))return"Hello! I'm Jana's Security AI. Ask me about prompt injection, zero-days, adversarial ML, AI safety, or her projects.";return"My knowledge covers: prompt injection, zero-day vulnerabilities, adversarial ML, AI safety, neural networks, and Jana's projects (Sentinel AI). Try one of the chips above!";}
+function lSend(){const i=document.getElementById('lchat-input');const msg=i.value.trim();if(!msg)return;i.value='';lAddChat(msg,'user');const area=document.getElementById('lchat-area');const typing=document.createElement('div');typing.id='ltyping';typing.style.cssText='align-self:flex-start;font-size:.65rem;color:#4a4a6a;padding:.4rem .6rem';typing.textContent='thinking...';area.appendChild(typing);area.scrollTop=area.scrollHeight;setTimeout(()=>{document.getElementById('ltyping')?.remove();lAddChat(lGetResp(msg),'bot');},800+Math.random()*500);}
+function lAddChat(msg,type){const area=document.getElementById('lchat-area');const d=document.createElement('div');d.style.cssText=`align-self:${type==='bot'?'flex-start':'flex-end'};max-width:85%`;d.innerHTML=`<div style="font-size:.5rem;color:#4a4a6a;margin-bottom:.2rem">${type==='bot'?'JANA_AI':'YOU'}</div><div style="font-size:.68rem;line-height:1.8;padding:.6rem .8rem;background:${type==='bot'?'#08081a':'rgba(164,139,255,.08)'};border:1px solid ${type==='bot'?'#1e1e3a':'#a48bff'};${type==='bot'?'border-left:2px solid #00e5cc':''}";color:#e8e8f4">${msg}</div>`;area.appendChild(d);area.scrollTop=area.scrollHeight;}
+function lChip(msg){document.getElementById('lchat-input').value=msg;lSend();}
+</script>
+</body>
