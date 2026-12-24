@@ -1,0 +1,29 @@
+# Jana Mufti
+
+I build interactive software in Jeddah. My projects range from data pipelines in Python to a hotel in Godot where enemies can follow the sound of your footsteps.
+
+[Enter my portfolio](https://jana12334d.github.io/jana123345d.github.io/) &nbsp; / &nbsp; [GitHub](https://github.com/jana12334d)
+
+## Featured project
+
+[![Before the Third Bell — the projection room in the hotel](projects/before-the-third-bell/media/listener.jpg)](https://jana12334d.github.io/jana123345d.github.io/projects/before-the-third-bell/)
+
+### [Before the Third Bell · قبل الرنّة الثالثة](projects/before-the-third-bell/)
+
+**Godot 4.8 · GDScript · 3D · Arabic** &nbsp; / &nbsp; In development
+
+A survival horror game set in Jeddah in 1998. Lock a door as one character, then play as the person you locked inside. The prototype carries your choices between three perspectives across twelve chapters.
+
+[View the game and six-second preview](https://jana12334d.github.io/jana123345d.github.io/projects/before-the-third-bell/) &nbsp; / &nbsp; [تفاصيل اللعبة بالعربي](https://jana12334d.github.io/jana123345d.github.io/projects/before-the-third-bell/?lang=ar)
+
+## Other work
+
+| Project | What I explored |
+| --- | --- |
+| [Heart ML Pipeline](https://github.com/jana12334d/heart-pipeline) | Moving data through Kafka and Spark, then comparing how models behave as noise increases. |
+| [JanaOS](https://github.com/jana12334d/JanaOS) | A modular web portfolio that loads its content from JSON, with a boot sequence and project filters. |
+| [Machine Learning Labs](https://github.com/jana12334d/Machine--Learning--labs) | A collection of my machine learning notebooks. |
+
+## About this repository
+
+The main portfolio opens with a maze. You can explore the game project directly through the links above. To run the site locally, start a static server in the repository root with `python3 -m http.server 8000`, then open [localhost](http://localhost:8000/).

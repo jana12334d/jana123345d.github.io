@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e0f">
+<meta name="description" content="Before the Third Bell, an Arabic survival horror game by Jana Mufti. Watch an in-engine preview and explore the hotel in Jeddah, 1998.">
+<meta property="og:title" content="Before the Third Bell · Jana Mufti">
+<meta property="og:image" content="https://jana12334d.github.io/jana123345d.github.io/projects/before-the-third-bell/media/listener.jpg">
+<title>Before the Third Bell · Jana Mufti</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7ebd8;--copper:#efba7a;--fog:#b4b9b7;--line:#c4b18842;--ink:#080e0f;color-scheme:dark}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 Arial,"DejaVu Sans",sans-serif}
+a,button{color:inherit;font:inherit;text-decoration:none}button{padding:0;background:none;border:0;cursor:pointer}a:hover,button:hover{color:var(--copper)}
+:focus-visible{outline:3px solid #ffc472;outline-offset:5px}h1,h2,h3,p,figure{margin:0}
+main,header,footer{max-width:2050px;margin:auto}
+header,footer,.row,.actions,.cap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+header,footer{padding:22px 5.6vw}header{position:relative;z-index:2}
+.brand,.mono,.count,.num,.actions,.ar-switch{font:12px/1.6 "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase}
+.brand{display:flex;gap:15px;align-items:center;font-weight:bold}.brand svg{width:28px;height:28px;color:var(--copper)}
+.ar-switch{min-width:75px;border:1px solid #ebd3b572;border-radius:40px;padding:6px 13px;font:600 14px/1.5 Arial,sans-serif;letter-spacing:0}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(650px,88svh,950px);padding:94px 6.4vw 76px;margin-top:-82px;background:#03090a;overflow:hidden}
+.hero>img{position:absolute;right:-12%;top:0;height:100%;width:88%;object-fit:cover;object-position:50% 46%;z-index:-3}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050a0b 0%,#050a0bfa 16%,#050a0bda 28%,#050a0b00 66%),linear-gradient(180deg,#010608d9,#0000 25%,#0000 70%,var(--ink) 100%);z-index:-1}
+.copy{width:52%;padding-top:30px;text-shadow:0 2px 15px #000}
+.mono,.count,.num{color:var(--copper)}.time{display:flex;gap:.85rem;align-items:center}.time::before{content:"";width:34px;height:1px;background:var(--copper)}
+h1,h2,h3{font:normal 1em/1.04 Georgia,"Times New Roman",serif}
+h1{font-size:clamp(4.8rem,7.55vw,10rem);letter-spacing:-.048em;margin:24px 0 25px;line-height:.95}
+h1 span{display:block;color:var(--copper);font-style:italic}
+.lede{font-size:clamp(17px,1.35vw,23px);color:#e3e1db;max-width:415px;line-height:1.6}
+.actions{margin-top:34px;justify-content:flex-start;gap:28px;flex-wrap:wrap;font-weight:bold;letter-spacing:.08em}
+.cta{border:1px solid var(--copper);padding:14px 20px;display:inline-flex;align-items:center;gap:13px;color:#150e09;background:var(--copper);transition:.25s}
+.cta:hover{color:#15100a;background:var(--paper);border-color:var(--paper)}
+.cta svg{width:13px;height:13px}.link{padding-block:10px;border-bottom:1px solid #ffe7bd77}
+.edge{position:absolute;bottom:28px;right:5.6vw;font-size:11px;letter-spacing:.12em;color:#dfd6c8}
+.block{margin:0 6.4vw;padding:clamp(50px,7vw,105px) 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(2.5rem,5.1vw,5.8rem);letter-spacing:-.045em;text-wrap:balance}
+.inlay{display:grid;grid-template-columns:.95fr 1fr;gap:8vw}
+.inlay .mono,.room .mono{margin-bottom:22px}.body{padding-top:5px}
+.body p{font-size:clamp(16px,1.3vw,21px);line-height:1.75;color:#ced0cd;text-wrap:pretty}
+.body p+p{margin-top:16px}
+.room .row{margin-bottom:28px}
+.frame{position:relative;overflow:hidden;background:#111817}
+.frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cap{margin:15px 0 22px}.cap strong{font:normal clamp(21px,2.1vw,38px)/1.35 Georgia,serif}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.strip button{display:block;position:relative;opacity:.52;transition:opacity .28s}
+.strip button[aria-pressed=true],.strip button:hover{opacity:1}
+.strip button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:2px solid var(--copper)}
+.strip img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover}
+.controls{display:flex;gap:10px}.controls button,.close{display:grid;place-items:center;height:46px;width:46px;font-size:25px;border:1px solid #e2d1bb55;border-radius:50%}
+.closing{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw}.closing article{padding-inline-end:2vw}
+h3{font-size:clamp(26px,2.45vw,44px);margin:16px 0}.closing p{color:var(--fog);font-size:16px;line-height:1.7}
+footer{padding:26px 6.4vw 42px;border-top:1px solid var(--line);font-size:14px;color:#cac3b7;flex-wrap:wrap}
+dialog{width:min(94%,1000px);background:#071012;padding:16px;border:1px solid #eac79777;color:var(--paper)}
+dialog::backdrop{background:#010507eb}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.close{font-size:21px;width:38px;height:38px}video{width:100%;display:block;aspect-ratio:16/9;max-height:72svh;background:#000}
+dialog p{font-size:14px;color:#e3d8c9;padding:12px 2px 0}
+:lang(ar){letter-spacing:0;text-transform:none}
+html[dir=rtl] :is(h1,h2,h3,.cap strong){font-family:"Noto Naskh Arabic",Georgia,serif;letter-spacing:0;font-style:normal;line-height:1.22}
+html[dir=rtl] :is(.actions,.mono){font-family:Arial,sans-serif;font-size:15px}
+html[dir=rtl] h1 span{font-style:normal}
+html[dir=rtl] .hero{justify-content:flex-end}
+html[dir=rtl] .copy{width:44%}
+html[dir=rtl] .lede{margin-inline-end:auto}
+@media(max-width:850px){
+.hero{min-height:650px}.copy{width:61%}h1{font-size:clamp(3.8rem,8.65vw,5rem)}.actions{gap:15px}.inlay{grid-template-columns:1fr;gap:24px}.closing{gap:30px;grid-template-columns:1fr}
+}
+@media(max-width:640px){
+header{padding:17px 5.5vw}.brand{letter-spacing:.1em;gap:9px}
+.hero{min-height:0;display:block;margin-top:-73px;padding:clamp(246px,75vw,365px) 6vw 58px}
+.hero>img{width:100%;height:clamp(355px,104vw,476px);right:0;object-position:51% center}
+.hero::before{background:linear-gradient(180deg,#030a0bbb 0%,transparent 15%,transparent 30%,#050a0b 50%,var(--ink) 100%)}
+.copy,html[dir=rtl] .copy{width:100%;padding-top:0}.time{font-size:11px;gap:10px}
+h1{font-size:clamp(3.8rem,14vw,5.1rem);margin:18px 0}.lede{font-size:16px}
+.edge{display:none}.actions{margin-top:25px;font-size:11px}.cta{padding:14px 12px;gap:8px}
+.strip{grid-template-columns:repeat(3,1fr);gap:6px}.block{margin-inline:5.6vw}
+.room .row{align-items:end;gap:8px}.controls{gap:6px}.controls button{width:40px;height:40px}
+.cap{margin:12px 0 20px}.cap .mono{margin:0;font-size:10px}.room h2{font-size:clamp(1.9rem,7vw,3rem)}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" dir="ltr" href="https://github.com/jana12334d"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M3 23h26M5 20h22a11 11 0 0 0-22 0ZM16 9V5M13 5h6M1 26h30M10 16a7 7 0 0 1 5-4"/></svg>JANA MUFTI</a>
+<button class="ar-switch" lang="ar" id="language">العربية</button>
+</header>
+<main>
+<section class="hero">
+<img fetchpriority="high" src="media/listener.jpg" alt="" width="1280" height="720">
+<div class="copy">
+<div class="mono time" data-ar="جدّة   /   ١٩٩٨   ·   رعب بقاء">Jeddah &nbsp;/&nbsp; 1998 &nbsp;·&nbsp; Survival horror</div>
+<h1><b style="font-weight:normal" data-ar="قبل الرنّة">Before the</b> <span data-ar="الثالثة">Third Bell</span></h1>
+<p class="lede" data-ar="تدخل ريم الفندق تبحث عن أختها. عند الاستقبال تلقى جثّتها. الساعة على يدها تسبقها بساعتين.">Reem walks into a hotel looking for her sister. At reception, she finds her own body. Its watch is two hours ahead.</p>
+<div class="actions"><button class="cta" id="watch"><svg viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M1 1v14l12-7z"/></svg><span data-ar="شاهد المقطع · ٦ ثوانٍ">Watch preview · 0:06</span></button><a href="#hotel" class="link" data-ar="استكشف الفندق ↓">Explore the hotel ↓</a></div>
+</div>
+<div class="edge mono" dir="ltr">GODOT 4.8 &nbsp; / &nbsp; IN DEVELOPMENT &nbsp; · &nbsp; V0.3</div>
+</section>
+<section class="block inlay">
+<div><div class="mono" data-ar="فكرة اللعبة">Game design</div><h2 data-ar="أقفلتِ الباب. الآن أنتِ على الجهة الثانية.">You lock the door. Now you’re on the other side.</h2></div>
+<div class="body">
+<p data-ar="تسمع ريم دقّتين من خلف باب المطبخ. لو أقفلته تقدر تهرب. في الفصل التالي تلعبين بسحر، أختها اللي كانت تدقّ الباب. قرارك يحدّد وش ينتظرها وكم شعلة تقدر تستخدم.">Reem hears two knocks behind the kitchen door. Locking it could get her out. In the next chapter, you play as Sahar, the sister who was knocking. Your decision changes the danger she faces and the flares she has left.</p>
+<p data-ar="«قبل الرنّة الثالثة» لعبة رعب عربية من منظور الشخص الأول أعمل عليها باستخدام Godot. تنتقلين بين ثلاث شخصيات في ١٢ فصلًا. نسخة التطوير الحالية تتضمن ثلاث نهايات وتحقيقًا اختياريًا.">Before the Third Bell is an Arabic first-person horror game I’m developing in Godot. The current PC prototype follows three playable characters across 12 chapters, with three endings and an optional investigation.</p>
+</div>
+</section>
+<section id="hotel" class="block room" aria-labelledby="hotel-title">
+<div class="mono" data-ar="لقطات من داخل المحرّك">In-engine stills</div>
+<div class="row"><h2 id="hotel-title" data-ar="داخل الفندق">Inside the hotel</h2>
+<div class="controls" dir="ltr"><button aria-label="Previous room" id="prev">←</button><button aria-label="Next room" id="next">→</button></div></div>
+<figure>
+<div class="frame"><img id="mainShot" src="media/reception.jpg" loading="lazy" alt="Reception" width="1280" height="720"></div>
+<figcaption class="cap" aria-live="polite"><strong id="name">Reception</strong><span class="count" dir="ltr" id="count">01 / 06</span></figcaption>
+</figure>
+<div id="strip" class="strip" dir="ltr"></div>
+</section>
+<section class="block closing">
+<article><div class="num">01 &nbsp;/&nbsp; AI</div><h3 data-ar="من يسمعك؟">Who can hear you?</h3><p data-ar="المُنصت يتعقّب خطواتك. حوّلي رنّة الهاتف إلى غرفة مجاورة لتكسبي وقتًا. اركضي فيسمعك من جديد.">The Listener follows your footsteps. Send a phone call into an adjoining room to draw it away. Start running and it can pick up your trail again.</p></article>
+<article><div class="num">02 &nbsp;/&nbsp; 3D</div><h3 data-ar="بناء المكان">Building the hotel</h3><p data-ar="يستخدم المحرّك مخططًا لكل جناح لبناء موقع الغرف والممرات وحساب مسارات المطاردة. عبر الفصول ١٠٨ غرف و١١٧ ممرًا.">A floor plan for each wing drives both the 3D layout and enemy pathfinding. Across all 12 chapters, the plans connect 108 rooms through 117 corridors.</p></article>
+<article><div class="num">03 &nbsp;/&nbsp; QA</div><h3 data-ar="اختبار الهروب">Testing the escape</h3><p data-ar="تتتبّع اختبارات آلية طرق الهروب وتفحص الحفظ والقرارات المؤدية للنهايات. ما زلت أحتاج تجارب لعب بشرية لقياس الصعوبة والمدّة.">Automated runs check routes, saves and the decisions that lead to each ending. Human playtests are still needed to judge pacing and difficulty.</p></article>
+</section>
+</main>
+<footer><span data-ar="جنى مفتي  ·  نسخة تطوير ٠٫٣">Jana Mufti &nbsp; · &nbsp; Development build 0.3</span><a href="https://github.com/jana12334d/jana123345d.github.io/tree/main/projects/before-the-third-bell" data-ar="تفاصيل المشروع على GitHub ↗">Project notes on GitHub ↗</a></footer>
+<dialog id="preview" aria-labelledby="reelname">
+<div class="head"><strong id="reelname" data-ar="مشاهد داخل المحرّك">In-engine preview</strong><button class="close" id="close" aria-label="Close">×</button></div>
+<video id="clip" controls playsinline preload="none" src="media/preview.mp4" poster="media/reception.jpg"></video>
+<p data-ar="كاميرا مبرمجة داخل اللعبة مع مؤثرات صوتية. يحتوي المقطع على مشاهد رعب وإضاءة متغيّرة.">Staged shots captured in Godot with sound effects. Contains horror imagery and changing light.</p>
+</dialog>
+<script>
+const rooms=[['reception','Reception','الاستقبال'],['archive','The records office','الأرشيف'],['laundry','The laundry','المغسلة'],['pool','The rooftop pool','مسبح السطح'],['garden','The greenhouse','المشتل'],['wharf','The wharf','الرصيف']];
+const el=id=>document.getElementById(id);
+let i=0,ar=false;
+function room(k){
+ i=(k+rooms.length)%rooms.length;
+ const [path,en,title]=rooms[i];
+ el('mainShot').src='media/'+path+'.jpg';
+ el('name').textContent=el('mainShot').alt=ar?title:en;
+ el('count').textContent=String(i+1).padStart(2,'0')+' / 06';
+ [...el('strip').children].forEach((btn,j)=>{btn.setAttribute('aria-pressed',String(i===j));btn.setAttribute('aria-label',rooms[j][ar?2:1]);});
+}
+rooms.forEach(([path],k)=>{
+ const b=document.createElement('button'),img=new Image();img.src='media/'+path+'.jpg';img.loading='lazy';img.alt='';b.appendChild(img);
+ b.onclick=()=>room(k);el('strip').appendChild(b);
+});
+el('prev').onclick=()=>room(i-1);el('next').onclick=()=>room(i+1);
+el('hotel').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();room(i+(e.key==='ArrowRight'?1:-1));}};
+function language(isAr){
+ ar=isAr;
+ document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+ document.querySelectorAll('[data-ar]').forEach(t=>{if(!t.dataset.en)t.dataset.en=t.textContent;t.textContent=ar?t.dataset.ar:t.dataset.en;});
+ el('language').textContent=ar?'English':'العربية';el('language').lang=ar?'en':'ar';
+ el('next').ariaLabel=ar?'الغرفة التالية':'Next room';el('prev').ariaLabel=ar?'الغرفة السابقة':'Previous room';el('close').ariaLabel=ar?'إغلاق':'Close';
+ room(i);
+}
+language(new URLSearchParams(location.search).get('lang')==='ar');
+el('language').onclick=()=>{language(!ar);history.replaceState(null,'',location.pathname+(ar?'?lang=ar':'')+location.hash)};
+el('watch').onclick=()=>{el('preview').showModal();el('clip').currentTime=0;el('clip').play().catch(()=>{});};
+el('close').onclick=()=>el('preview').close();el('preview').onclose=()=>el('clip').pause();
+</script>
+</body>
+</html>

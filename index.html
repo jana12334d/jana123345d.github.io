@@ -652,6 +652,16 @@ body::before{
   .featured-wcard{flex-direction:column}
 }
 </style>
+<style>
+.bell-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(205px,42%) 1fr;background:#10101a;text-decoration:none;color:#fff5e8;outline-offset:3px;border:1px solid #51433e;transition:border-color .3s}
+.bell-card:focus-visible,.bell-card:hover{border-color:#f0b77f}
+.bell-card img{height:100%;width:100%;max-height:228px;object-fit:cover}
+.bell-card>div{padding:1.1rem 1.3rem;align-self:center}
+.bell-card .bell-label,.bell-card strong{font:normal .66rem/1.4 var(--mono);color:#f5be80;letter-spacing:.05em}
+.bell-card h2{font:normal clamp(1.6rem,3vw,2.1rem)/1.1 Georgia,serif;margin:.44rem 0}
+.bell-card p{font:normal .83rem/1.55 Arial,sans-serif;color:#c5c3cd;margin:0 0 .75rem}
+@media(max-width:640px){.bell-card{grid-template-columns:1fr}.bell-card img{height:145px}.bell-card>div{padding:.9rem}}
+</style>
 </head>
 <body>
 
@@ -845,6 +855,15 @@ body::before{
               <div style="font-size:.5rem;color:#00e5cc;letter-spacing:.1em">[ launch lab ]</div>
             </div>
           </div>
+          <a href="./projects/before-the-third-bell/" class="bell-card" aria-label="Before the Third Bell — view the game project">
+            <img src="./projects/before-the-third-bell/media/listener.jpg" width="1280" height="720" loading="lazy" alt="">
+            <div>
+              <span class="bell-label">GAME DEVELOPMENT &nbsp; / &nbsp; GODOT</span>
+              <h2>Before the Third Bell</h2>
+              <p>Jeddah, 1998. Three playable characters share the consequences of one night in a seaside hotel.</p>
+              <strong>View project &amp; preview &nbsp; ↗</strong>
+            </div>
+          </a>
           <!-- dynamic cards injected here by JS -->
           <div id="proj-dynamic"></div>
         </div>
