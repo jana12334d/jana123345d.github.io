@@ -20,9 +20,9 @@ A survival horror game set in Jeddah in 1998. Lock a door as one character, then
 
 | Project | What I explored |
 | --- | --- |
-| [Heart ML Pipeline](https://github.com/jana12334d/heart-pipeline) | Moving data through Kafka and Spark, then comparing how models behave as noise increases. |
+| [Heart ML Pipeline](https://github.com/jana12334d/heart-pipeline) | Preparing data in Spark and comparing a linear SVM with a random forest in a Streamlit dashboard. |
 | [JanaOS](https://github.com/jana12334d/JanaOS) | A modular web portfolio that loads its content from JSON, with a boot sequence and project filters. |
-| [Machine Learning Labs](https://github.com/jana12334d/Machine--Learning--labs) | A collection of my machine learning notebooks. |
+| [Machine Learning Labs](https://github.com/jana12334d/Machine--Learning--labs) | Sentiment analysis, data preparation and linear regression in Python. |
 
 ## About this repository
 
