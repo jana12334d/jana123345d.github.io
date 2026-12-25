@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#051014">
+<meta name="description" content="Who Is Breathing? An Arabic survival horror game by Jana Mufti. Watch an in-engine preview and explore six dives in the Red Sea.">
+<meta property="og:title" content="Who Is Breathing? · Jana Mufti">
+<meta property="og:image" content="https://jana12334d.github.io/jana123345d.github.io/projects/who-is-breathing/media/pursuit.jpg">
+<title>Who Is Breathing? · Jana Mufti</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#faf4e5;--copper:#81e5d9;--fog:#a7c0c0;--line:#86c5bb45;--ink:#051014;color-scheme:dark}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.6 Arial,"DejaVu Sans",sans-serif}
+a,button{color:inherit;font:inherit;text-decoration:none}button{padding:0;background:none;border:0;cursor:pointer}a:hover,button:hover{color:var(--copper)}
+:focus-visible{outline:3px solid #81e5d9;outline-offset:5px}h1,h2,h3,p,figure{margin:0}
+main,header,footer{max-width:2050px;margin:auto}
+header,footer,.row,.actions,.cap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+header,footer{padding:22px 5.6vw}header{position:relative;z-index:2}
+.brand,.mono,.count,.num,.actions,.ar-switch{font:12px/1.6 "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase}
+.brand{display:flex;gap:15px;align-items:center;font-weight:bold}.brand svg{width:28px;height:28px;color:var(--copper)}
+.ar-switch{min-width:75px;border:1px solid #ebd3b572;border-radius:40px;padding:6px 13px;font:600 14px/1.5 Arial,sans-serif;letter-spacing:0}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(650px,88svh,950px);padding:94px 6.4vw 76px;margin-top:-82px;background:#03090a;overflow:hidden}
+.hero>img{position:absolute;right:-12%;top:0;height:100%;width:88%;object-fit:cover;object-position:50% 46%;z-index:-3}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050a0b 0%,#050a0bfa 16%,#050a0bda 28%,#050a0b00 66%),linear-gradient(180deg,#010608d9,#0000 25%,#0000 70%,var(--ink) 100%);z-index:-1}
+.copy{width:52%;padding-top:30px;text-shadow:0 2px 15px #000}
+.mono,.count,.num{color:var(--copper)}.time{display:flex;gap:.85rem;align-items:center}.time::before{content:"";width:34px;height:1px;background:var(--copper)}
+h1,h2,h3{font:normal 1em/1.04 Georgia,"Times New Roman",serif}
+h1{font-size:clamp(4.8rem,7.55vw,10rem);letter-spacing:-.048em;margin:24px 0 25px;line-height:.95}
+h1 span{display:block;color:var(--copper);font-style:italic}
+.lede{font-size:clamp(17px,1.35vw,23px);color:#e3e1db;max-width:415px;line-height:1.6}
+.actions{margin-top:34px;justify-content:flex-start;gap:28px;flex-wrap:wrap;font-weight:bold;letter-spacing:.08em}
+.cta{border:1px solid var(--copper);padding:14px 20px;display:inline-flex;align-items:center;gap:13px;color:#150e09;background:var(--copper);transition:.25s}
+.cta:hover{color:#15100a;background:var(--paper);border-color:var(--paper)}
+.cta svg{width:13px;height:13px}.link{padding-block:10px;border-bottom:1px solid #ffe7bd77}
+.edge{position:absolute;bottom:28px;right:5.6vw;font-size:11px;letter-spacing:.12em;color:#dfd6c8}
+.block{margin:0 6.4vw;padding:clamp(50px,7vw,105px) 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(2.5rem,5.1vw,5.8rem);letter-spacing:-.045em;text-wrap:balance}
+.inlay{display:grid;grid-template-columns:.95fr 1fr;gap:8vw}
+.inlay .mono,.room .mono{margin-bottom:22px}.body{padding-top:5px}
+.body p{font-size:clamp(16px,1.3vw,21px);line-height:1.75;color:#ced0cd;text-wrap:pretty}
+.body p+p{margin-top:16px}
+.room .row{margin-bottom:28px}
+.frame{position:relative;overflow:hidden;background:#111817}
+.frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cap{margin:15px 0 22px}.cap strong{font:normal clamp(21px,2.1vw,38px)/1.35 Georgia,serif}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.strip button{display:block;position:relative;opacity:.52;transition:opacity .28s}
+.strip button[aria-pressed=true],.strip button:hover{opacity:1}
+.strip button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:2px solid var(--copper)}
+.strip img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover}
+.controls{display:flex;gap:10px}.controls button,.close{display:grid;place-items:center;height:46px;width:46px;font-size:25px;border:1px solid #e2d1bb55;border-radius:50%}
+.closing{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw}.closing article{padding-inline-end:2vw}
+h3{font-size:clamp(26px,2.45vw,44px);margin:16px 0}.closing p{color:var(--fog);font-size:16px;line-height:1.7}
+footer{padding:26px 6.4vw 42px;border-top:1px solid var(--line);font-size:14px;color:#cac3b7;flex-wrap:wrap}
+dialog{width:min(94%,1000px);background:#071012;padding:16px;border:1px solid #eac79777;color:var(--paper)}
+dialog::backdrop{background:#010507eb}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.close{font-size:21px;width:38px;height:38px}video{width:100%;display:block;aspect-ratio:16/9;max-height:72svh;background:#000}
+dialog p{font-size:14px;color:#e3d8c9;padding:12px 2px 0}
+:lang(ar){letter-spacing:0;text-transform:none}
+html[dir=rtl] :is(h1,h2,h3,.cap strong){font-family:"Noto Naskh Arabic",Georgia,serif;letter-spacing:0;font-style:normal;line-height:1.22}
+html[dir=rtl] :is(.actions,.mono){font-family:Arial,sans-serif;font-size:15px}
+html[dir=rtl] h1 span{font-style:normal}
+html[dir=rtl] .hero{justify-content:flex-end}
+html[dir=rtl] .copy{width:44%}
+html[dir=rtl] .lede{margin-inline-end:auto}
+@media(max-width:850px){
+.hero{min-height:650px}.copy{width:61%}h1{font-size:clamp(3.8rem,8.65vw,5rem)}.actions{gap:15px}.inlay{grid-template-columns:1fr;gap:24px}.closing{gap:30px;grid-template-columns:1fr}
+}
+@media(max-width:640px){
+header{padding:17px 5.5vw}.brand{letter-spacing:.1em;gap:9px}
+.hero{min-height:0;display:block;margin-top:-73px;padding:clamp(246px,75vw,365px) 6vw 58px}
+.hero>img{width:100%;height:clamp(355px,104vw,476px);right:0;object-position:51% center}
+.hero::before{background:linear-gradient(180deg,#030a0bbb 0%,transparent 15%,transparent 30%,#050a0b 50%,var(--ink) 100%)}
+.copy,html[dir=rtl] .copy{width:100%;padding-top:0}.time{font-size:11px;gap:10px}
+h1{font-size:clamp(3.8rem,14vw,5.1rem);margin:18px 0}.lede{font-size:16px}
+.edge{display:none}.actions{margin-top:25px;font-size:11px}.cta{padding:14px 12px;gap:8px}
+.strip{grid-template-columns:repeat(3,1fr);gap:6px}.block{margin-inline:5.6vw}
+.room .row{align-items:end;gap:8px}.controls{gap:6px}.controls button{width:40px;height:40px}
+.cap{margin:12px 0 20px}.cap .mono{margin:0;font-size:10px}.room h2{font-size:clamp(1.9rem,7vw,3rem)}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(min-width:641px){.hero>img{right:-25%;width:95%;object-position:21% center}.hero::before{background:linear-gradient(90deg,#041114 0%,#041114fa 31%,#0411148a 51%,transparent 74%),linear-gradient(180deg,#010608ad,#0000 18%,#0000 74%,var(--ink) 100%)}.hero>img{mask-image:linear-gradient(to right,transparent,#000 22%)}html[dir=rtl] .hero{justify-content:flex-start}html[dir=rtl] .hero>img{left:0;right:auto;width:100%;mask-image:none;object-position:25% center}html[dir=rtl] .hero:before{transform:scaleX(-1)}}
+@media(max-width:640px){.hero>img{object-position:9% 38%}.hero::before{background:linear-gradient(180deg,#030a0bbb,transparent 12%,transparent 21%,#051014 47%,var(--ink))}html[dir=rtl] .hero{padding-top:clamp(255px,77vw,365px)}.time{letter-spacing:.04em}.brand{font-size:11px}}
+@media(max-width:420px){.actions{gap:12px}.actions .link{font-size:12px}.actions .cta{padding:12px}.actions .cta span:lang(ar){font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" dir="ltr" href="https://github.com/jana12334d"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M16 1v30M1 16h30M16 4a12 12 0 1 0 .1 0M5 26l18-16M16 10a6 6 0 1 0 .1 0"/></svg>JANA MUFTI</a>
+<button class="ar-switch" lang="ar" id="language">العربية</button>
+</header>
+<main>
+<section class="hero">
+<img fetchpriority="high" src="media/cover.jpg" alt="" width="1300" height="732">
+<div class="copy">
+<div class="mono time" data-ar="البحر الأحمر   /   رعب بقاء">Red Sea &nbsp;/&nbsp; Survival horror</div>
+<h1><b style="font-weight:normal" data-ar="مَن">Who Is</b> <span data-ar="يتنفّس؟">Breathing?</span></h1>
+<p class="lede" data-ar="بعد ثماني سنين من اختفاء هالة، تلقى ليان خوذتها على عمق ١٨٣ متر. الخوذة فاضية. ليه الزجاج يتغبّش من جوّا؟">Eight years after her sister vanished, Layan finds her helmet at 183 metres. It’s empty. Why is the glass fogging up from the inside?</p>
+<div class="actions"><button class="cta" id="watch"><svg viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M1 1v14l12-7z"/></svg><span data-ar="شوفي اللعب · ٢٣ ثانية">Watch gameplay · 0:23</span></button><a href="#dives" class="link" data-ar="الغوصات الست ↓">Six dives ↓</a></div>
+</div>
+<div class="edge mono" dir="ltr">THREE.JS &nbsp; / &nbsp; WEBGL 2 &nbsp; · &nbsp; V0.2</div>
+</section>
+<section class="block inlay">
+<div><div class="mono" data-ar="السونار">Sonar</div><h2 data-ar="اكتشفتي الطريق. وهو اكتشف مكانك.">You found a way through. It found you.</h2></div>
+<div class="body">
+<p data-ar="تضيء النبضة سجلًّا خلف حطام السفينة. المخلوق يتّجه للمكان اللي انطلقت منه. عندك ثواني تطفّين المصباح، تكتمين نَفَسك وتسبحين خلف الحطام. ولو تأخّرتِ، كم حربة باقي معك؟">A pulse picks out a recording behind the wreck. The creature heads for the spot where you sent it. You have seconds to kill the torch, hold your breath and slip behind the hull. If you’re late, how many harpoons do you have left?</p>
+<p data-ar="تلعبين بشخصيات ليان ونادر وهالة عبر ست غوصات في البحر الأحمر. لكل غوصة تسعة أهداف رئيسية وتسجيل مخفي. اللي تجمعينه والقرارات اللي تتخذينها يحدّدون أي نهاية من الأربع توصلين لها.">My Arabic first-person prototype follows Layan, Nader and Hala through six dives. Each has nine objectives and a hidden recording. What you recover and the decisions you make lead to four possible endings.</p>
+</div>
+</section>
+<section id="dives" class="block room" aria-labelledby="dives-title">
+<div class="mono" data-ar="لقطات من داخل اللعبة">Captured in-game</div>
+<div class="row"><h2 id="dives-title" data-ar="من ١٨٣ إلى ٥٠١ متر">183 to 501 metres</h2>
+<div class="controls" dir="ltr"><button aria-label="Previous dive" id="prev">←</button><button aria-label="Next dive" id="next">→</button></div></div>
+<figure>
+<div class="frame"><img id="mainShot" src="media/station.jpg" alt="The empty helmet" width="960" height="540"></div>
+<figcaption class="cap" aria-live="polite"><strong id="name">The empty helmet</strong><span class="count" dir="ltr" id="count">01 / 06</span></figcaption>
+</figure>
+<div id="strip" class="strip" dir="ltr"></div>
+</section>
+<section class="block closing">
+<article><div class="num">01 &nbsp;/&nbsp; 3D</div><h3 data-ar="الضوء تحت الماء">Light underwater</h3><p data-ar="جرّبت كيف يمرّ ضوء السطح بين أضلاع الحوت وكيف ينعكس على الحطام. في غرفة الرئة يختفي الأزرق، وتضيء لمبات الطوارئ الممرّ.">I wanted each descent to feel different. Light filters through the whale’s ribs. Deeper down, the blue falls away and warning lamps trace the edge of the pump room.</p></article>
+<article><div class="num">02 &nbsp;/&nbsp; AI</div><h3 data-ar="لحظة الهجوم">The lunge</h3><p data-ar="يرصد المخلوق الضوء ونبضات السونار. إصابته بالحربة تبعده للحظات. يتراجع وفكّه مواجهك قبل ما يختفي في العتمة.">The creature tracks light and sonar. A harpoon hit interrupts its charge. It backs away with its jaws still facing you before it turns into the dark.</p></article>
+<article><div class="num">03 &nbsp;/&nbsp; QA</div><h3 data-ar="اختبار المسارات">Testing the routes</h3><p data-ar="فحصت المسارات والتفاعلات والنهايات آليًا على مستويين للصعوبة. أحتاج تجارب لاعبين لقياس مدّة كل غوصة وضبط المواجهات.">I tested the routes, interactions and ending conditions on two difficulty settings with automated runs. Human playtests will help me tune the pace of each dive.</p></article>
+</section>
+</main>
+<footer><span data-ar="جنى مفتي  ·  نسخة تطوير ٠٫٢">Jana Mufti &nbsp; · &nbsp; Development build 0.2</span><a href="https://github.com/jana12334d/who-is-breathing-showcase" data-ar="تفاصيل المشروع على GitHub ↗">Project notes on GitHub ↗</a></footer>
+<dialog id="preview" aria-labelledby="reelname">
+<div class="head"><strong id="reelname" data-ar="مَن يتنفّس؟ · لقطات من اللعب">Who Is Breathing? · Gameplay</strong><button class="close" id="close" aria-label="Close">×</button></div>
+<video id="clip" controls playsinline preload="none" src="media/preview.mp4" poster="media/pursuit.jpg"></video>
+<p data-ar="تصوير من اللعبة بتحكّم مبرمج ومؤثرات اللعبة متزامنة مع المشاهد. يحتوي المقطع على أصوات مفاجئة ووميض.">Staged in-game capture with scripted controls and synchronized game effects. Includes sudden sounds and flashes.</p>
+<a class="link" href="media/preview.mp4" data-ar="افتحي الفيديو مباشرة ↗">Open the video file ↗</a>
+</dialog>
+<script>
+const rooms=[['station','The empty helmet · 183 m','الخوذة الفارغة · ١٨٣ م'],['wreck','The wreck of Nour · 241 m','قاع السفينة نَوْر · ٢٤١ م'],['ribs','The whale’s rib cage · 307 m','قفص الحوت · ٣٠٧ م'],['lung','The lung room · 362 m','غرفة الرئة · ٣٦٢ م'],['voices','The nursery of voices · 419 m','حضانة الأصوات · ٤١٩ م'],['throat','One last breath · 501 m','آخر شهيق · ٥٠١ م']];
+const el=id=>document.getElementById(id);
+let i=0,ar=false;
+function room(k){
+ i=(k+rooms.length)%rooms.length;
+ const [path,en,title]=rooms[i];
+ el('mainShot').src='media/'+path+'.jpg';
+ el('name').textContent=el('mainShot').alt=ar?title:en;
+ el('count').textContent=String(i+1).padStart(2,'0')+' / 06';
+ [...el('strip').children].forEach((btn,j)=>{btn.setAttribute('aria-pressed',String(i===j));btn.setAttribute('aria-label',rooms[j][ar?2:1]);});
+}
+rooms.forEach(([path],k)=>{
+ const b=document.createElement('button'),img=new Image();img.src='media/'+path+'.jpg';img.loading='lazy';img.alt='';b.appendChild(img);
+ b.onclick=()=>room(k);el('strip').appendChild(b);
+});
+el('prev').onclick=()=>room(i-1);el('next').onclick=()=>room(i+1);
+el('dives').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();room(i+(e.key==='ArrowRight'?1:-1));}};
+function language(isAr){
+ ar=isAr;
+ document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+ document.querySelectorAll('[data-ar]').forEach(t=>{if(!t.dataset.en)t.dataset.en=t.textContent;t.textContent=ar?t.dataset.ar:t.dataset.en;});
+ el('language').textContent=ar?'English':'العربية';el('language').lang=ar?'en':'ar';
+ el('next').ariaLabel=ar?'الغوصة التالية':'Next dive';el('prev').ariaLabel=ar?'الغوصة السابقة':'Previous dive';el('close').ariaLabel=ar?'إغلاق':'Close';
+ room(i);
+}
+language(new URLSearchParams(location.search).get('lang')==='ar');
+el('language').onclick=()=>{language(!ar);history.replaceState(null,'',location.pathname+(ar?'?lang=ar':'')+location.hash)};
+el('watch').onclick=()=>{el('preview').showModal();el('clip').currentTime=0;el('clip').play().catch(()=>{});};
+el('close').onclick=()=>el('preview').close();el('preview').onclose=()=>el('clip').pause();
+</script>
+</body>
+</html>
