@@ -4,11 +4,15 @@ I build interactive software in Jeddah. My projects range from data pipelines in
 
 [Open رَوشَن · Interactive studio](https://jana12334d.github.io/jana123345d.github.io/studio/) &nbsp; / &nbsp; [Play the maze](https://jana12334d.github.io/jana123345d.github.io/) &nbsp; / &nbsp; [GitHub](https://github.com/jana12334d)
 
-## Inside the roshan
+## Roshan · Siraj’s workshop
 
-[Three.js model](studio/roshan.js) · [Interface and calculations](studio/index.html)
+[Three.js character](studio/lantern.js) · [Tour logic](studio/tour.js) · [Original window study](studio/window.html)
 
-The three instanced groups share one box geometry. Change the angle by dragging or using the arrow keys on the slider. Switching daylight changes both the direction of the light and the glow behind the grille. The model renders on demand. Reduced motion disables scroll rotation, and data saver skips the 3D download. Browsers without WebGL project the same geometry in Canvas 2D. A lightweight SVG remains available if the library cannot load.
+Drag Siraj to turn his brass helmet. Tap him to open the index. Swipe, scroll or use the arrow keys to move between the workshop, two game previews, the pantry and data tools. The interface starts in Arabic and supports English through the language button or [this link](https://jana12334d.github.io/jana123345d.github.io/studio/?lang=en).
+
+The character, orbital dial, brasswork and reflections are procedural. The workshop and kitchen use generated backdrop artwork. Game previews use the existing project footage. Light mode uses a still render of Siraj, and reduced motion disables idle movement. Films load on request and start muted.
+
+Serve the repository with `python3 -m http.server 8000`. To rebuild the local WebGL module, run `cd studio && npm ci && sh build.sh`. See [third-party licenses](studio/THIRD-PARTY.txt).
 
 | Check | Expected result |
 | --- | --- |
