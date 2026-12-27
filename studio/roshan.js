@@ -120,7 +120,12 @@ function drawTimber(host,state,blocks,glass){
        if(n.z<=0)continue
        const light=Math.max(0,n.dot(sun)),factor=night ? .29+light*.8 : .66+light*1.42
        const fill=lit?(night?'#ffe7a6':'#ffc171'):color.clone().multiplyScalar(factor).getStyle()
-       faces.push({points:[a,b,c,d],depth:(a.z+c.z)/2,fill})
+       // Use the construction plane for coplanar layers so the wide backing cannot cover a narrow screen.
+       const [u,,v]=indices.map(i=>corners[i])
+       let depth=(u.z+v.z)/2
+       if(Math.abs((u.x+v.x)/2)>1.84 && Math.abs((u.y+v.y)/2)<1.78)
+         depth+=Math.sign((u.x+v.x)*-angle)*.72
+       faces.push({points:[a,b,c,d],depth,fill})
      }
    }
    pen.clearRect(0,0,w,h)
