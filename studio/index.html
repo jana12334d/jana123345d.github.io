@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رَوشَن | Jana Mufti · Interactive portfolio</title>
+<meta name="description" content="Explore Jana Mufti’s interactive Jeddah window, Python data experiments, Arabic games and software case studies.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f0e4;color:#18352f;font:17px/1.7 Tahoma,Arial,sans-serif}a{color:inherit;text-underline-offset:5px}nav,footer,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}nav,main,footer{width:min(90%,1240px);margin:auto}nav{padding:22px 0;border-bottom:1px solid #c0b6a0}nav a,footer a{font:15px Georgia}b{font: bold 22px Georgia}header,.pair{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}header{padding:4vw 0 6vw}h1,h2,h3,p{margin:0 0 16px}h1,h2,h3{font-family:Georgia,'Times New Roman',serif;line-height:1.3}h1{font-size:clamp(62px,9vw,146px);font-weight:400;letter-spacing:-.03em}h2{font-size:clamp(34px,4vw,62px)}h3{font-size:30px}small{font:13px/1.7 monospace;letter-spacing:.09em;color:#865029;display:block;margin:0 0 16px}button,.cta{display:inline-block;color:#fff8eb;background:#153f39;border:0;padding:11px 20px;font:inherit;border-radius:30px;text-decoration:none;cursor:pointer}a:hover,button:hover{opacity:.8}section,footer{padding:42px 0;border-top:1px solid #beac95}figure{margin:0;min-width:0}#stage{aspect-ratio:1.12;position:relative;background:radial-gradient(ellipse at 64% 40%,#ffe0a7,#b37343 76%,#794026);border-radius:48% 48% 3px 3px;overflow:hidden}#stage svg,#stage canvas{position:absolute;inset:0;width:100%;height:100%}#stage canvas{touch-action:pan-y;cursor:grab}.controls{margin-top:16px;font-size:15px}input{accent-color:#824624;max-width:100%;vertical-align:middle}label{display:block}article{min-width:0}article img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:3px;margin-bottom:16px}.pair{align-items:start}.panel{background:#e8ddc9;padding:26px;border-radius:6px}.panel:nth-child(2){background:#123c37;color:#fff5df}.panel input{width:100%}output{display:block;font:28px/1.6 Georgia,Tahoma;margin:15px 0}summary{cursor:pointer;font-weight:bold}details{padding:16px 0;border-bottom:1px solid #c0b6a0}details p{margin-top:12px}#work a{display:inline-block;padding-bottom:10px}.en{font-family:Georgia,serif;font-size:19px}
+@media(max-width:740px){header,.pair{grid-template-columns:1fr;gap:26px}header{padding:30px 0}nav{padding:16px 0}#stage{max-height:400px;margin:auto}section{padding:30px 0}h1{margin:0}small{margin-bottom:8px}body{font-size:16px}.controls{gap:8px}.controls button{padding:9px 14px}.controls input{width:110px}}
+</style></head>
+<body>
+<nav dir="ltr"><b>Jana Mufti</b><a href="https://github.com/jana12334d">GitHub ↗</a><a href="#work">Projects</a><a href="https://www.linkedin.com/in/jana-mufti-80632827a/">LinkedIn ↗</a></nav>
+<main>
+<header><div><small dir="ltr">JEDDAH &nbsp; / &nbsp; 21°32′ N</small>
+<h1>رَوشَن</h1><p>أنا جنى مفتي. من شبابيك جدّة أخذت فكرة هالمعرض. غيّر زاوية الروشن وشوف كيف يتسلّل النور بين ألواحه.</p>
+<p dir="ltr" class="en">I build data tools and Arabic games in Jeddah. Drag the wooden screen to explore its geometry, or jump straight to the code.</p>
+<a class="cta" href="#work">استكشف المشاريع ↓</a> &nbsp; <a href="../">العب المتاهة</a></div>
+<figure><div id="stage" role="img" aria-label="A wooden Jeddah roshan with carved screens and brass trim">
+<svg viewBox="0 0 560 500" aria-hidden="true"><defs><pattern id="grille" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 9 9 0 18 9 9 18Z" stroke="#69381f" stroke-width="4" fill="#ffdf95"/></pattern></defs>
+<g id="facade" stroke="#562c18" stroke-width="10" fill="#925630"><path d="M115 99H445V401H115Z"/><path fill="url(#grille)" d="M132 119H428V334H132Z"/><path d="M230 115V335M330 115V335M120 181H440M120 310H440M90 89H470V104H90ZM97 397H463V416H97Z"/><path fill="#be8147" d="M130 350H212V382H130ZM239 350H321V382H239ZM348 350H430V382H348Z"/></g></svg></div>
+<figcaption class="controls"><label>زاوية العرض <input aria-label="زاوية العرض" type="range" id="angle" min="-54" max="54" value="-24" dir="ltr"></label><button id="sun">ضوء المساء</button></figcaption></figure></header>
+<section id="work" dir="ltr"><small>01 &nbsp; / &nbsp; DATA & ENGINEERING</small><h2>What counts as an order?</h2>
+<div class="pair"><article><p>One basket can span several rows. Counting the lines in a retail export gives 9,800 items. Grouping them by order ID gives 4,922 orders.</p><a href="https://github.com/jana12334d/labs-Big-Data/blob/main/analyze.py">Read the Python aggregation ↗</a></article>
+<article><details open><summary>Heart pipeline · Data audit</summary><p>Five samples, one class. Check the inputs before interpreting the classifier scores.</p><a href="https://github.com/jana12334d/heart-pipeline/blob/main/audit.py">Inspect the checks ↗</a></details>
+<details><summary>Sentiment · Controlled experiment</summary><p>Keep the test set fixed while changing the training examples and the model.</p><a href="https://github.com/jana12334d/Machine--Learning--labs/blob/main/compare.py">Compare approaches ↗</a></details>
+<details><summary>JanaOS · Web interface</summary><p>Filter project cards using categories derived from JSON.</p><a href="https://github.com/jana12334d/JanaOS">Explore the modules ↗</a></details></article></div></section>
+<section><small dir="ltr">02 &nbsp; / &nbsp; INTERACTIVE CASE STUDIES</small><h2>جرّب القرار</h2>
+<div class="pair"><article class="panel" id="pantry"><h3 dir="ltr">The Living Pantry</h3><p>مشروع التخرّج مع فريقنا في جامعة عفت. كيف تتغيّر قائمة التسوّق بعد استخدام مكوّن من المخزن؟</p><p dir="ltr">For a recipe that needs 6 eggs, buy only the shortfall. This standalone demo uses sample data.</p>
+<label>عدد البيض المتبقّي<input type="range" min="0" max="12" value="4" id="stock"></label><output for="stock" id="buy"></output></article>
+<article class="panel" id="performance"><h3 dir="ltr">IT Performance</h3><p>مثال تعليمي مستوحى من تدريبي في السعودية. من كل ١٠٠ طلب، كم طلب اكتمل في الوقت المحدد؟</p><p dir="ltr">An independent SLA example with a fictional 95% target. All figures are synthetic. No company records or systems are used.</p>
+<label>الطلبات المكتملة في وقتها<input type="range" min="0" max="100" value="92" id="done"></label><output for="done" id="rate"></output></article></div></section>
+<section><small dir="ltr">03 &nbsp; / &nbsp; ARABIC GAMES</small><h2>قرار واحد، قصّتان</h2>
+<div class="pair"><article><a href="../projects/who-is-breathing/"><img loading="lazy" alt="A diver and the predator in a submerged station" src="../projects/who-is-breathing/media/pursuit.jpg"><h3>مَن يتنفّس؟</h3></a><p dir="ltr">A sonar pulse reveals the path and gives away your position. Watch the 23-second browser prototype preview.</p></article>
+<article><a href="../projects/before-the-third-bell/"><img loading="lazy" alt="A hotel reception desk in Jeddah at night" src="../projects/before-the-third-bell/media/reception.jpg"><h3>قبل الرنّة الثالثة</h3></a><p dir="ltr">Lock the door as Reem, then face the consequences as her sister. See the Godot prototype.</p></article></div></section>
+</main><footer dir="ltr"><b>Jana Mufti</b><a href="https://github.com/jana12334d/jana123345d.github.io/tree/main/studio">View source ↗</a><a href="../">Original maze ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+function calculate(){
+ const n=+el('stock').value, m=+el('done').value
+ el('buy').textContent='المتوفر '+n+' · المطلوب شراؤه '+Math.max(0,6-n)
+ el('rate').textContent=m+'٪ · '+(m>=95?'تحقّق الهدف':'ينقصك '+(95-m)+' للوصول للهدف')
+}
+for(const key of ['stock','done'])el(key).oninput=calculate
+calculate()
+const stage=el('stage'), dial=el('angle')
+let night=false, render=()=>{el('facade').setAttribute('transform','translate(280 250) scale('+Math.cos(+dial.value*Math.PI/180)+' 1) translate(-280 -250)')}
+function draw(){stage.style.background=night?'radial-gradient(ellipse at 62% 46%,#966143,#173d41 70%,#08272d)':'';render()}
+el('sun').onclick=()=>{night=!night;el('sun').textContent=night?'ضوء النهار':'ضوء المساء';draw()}
+dial.oninput=draw
+let start,frame
+function queueDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){let touched=false;for(const item of [stage,dial])for(const event of ["pointerdown","input","keydown"])item.addEventListener(event,()=>touched=true);addEventListener("scroll",()=>{if(!touched&&scrollY<innerHeight){dial.value=-24+Math.round(42*scrollY/innerHeight);queueDraw()}},{passive:true})}
+stage.onpointerdown=e=>{start=[e.clientX,+dial.value];stage.setPointerCapture(e.pointerId)}
+stage.onpointermove=e=>{if(start&&stage.hasPointerCapture(e.pointerId)){dial.value=start[1]+(e.clientX-start[0])*.38;queueDraw()}}
+stage.onlostpointercapture=()=>start=null
+draw()
+</script>
+<script type="module">
+if(!navigator.connection?.saveData){
+ const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){
+ observer.disconnect()
+ import('./roshan.js').then(m=>{render=m.mount(stage,()=>[+dial.value,night]);draw()}).catch(()=>draw())
+ }})
+ observer.observe(stage)
+}
+</script></body></html>
