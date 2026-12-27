@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jana Mufti — Enter if you dare</title>
+<title>Jana Mufti · Interactive studio & maze</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -46,7 +46,7 @@ body::before{
    INTRO SCREEN
 ══════════════════════════════ */
 #layer-intro{
-  display:flex;flex-direction:column;
+  overflow-y:auto;display:flex;flex-direction:column;
   align-items:center;justify-content:center;
   background:var(--bg);text-align:center;padding:2rem;
 }
@@ -663,7 +663,7 @@ body::before{
 .bell-card p{font:normal .83rem/1.55 Arial,sans-serif;color:#c5c3cd;margin:0 0 .75rem}
 @media(max-width:640px){.bell-card{grid-template-columns:1fr}.bell-card img{height:145px}.bell-card>div{padding:.9rem}}
 </style>
-</head>
+<style>@media(max-height:650px){#layer-intro{justify-content:flex-start;padding:16px}.intro-blink{margin-bottom:10px}}</style></head>
 <body>
 
 <!-- ══ INTRO ══ -->
@@ -672,19 +672,11 @@ body::before{
   <h1 class="intro-name">
     <span>Jana </span><span>Mufti</span>
   </h1>
-  <p class="intro-sub">
-    I build <b>intelligent systems</b>.<br>
-    CS student at Effat University —<br>
-    <b>Artificial Intelligence</b> & <b>Cybersecurity</b>.
-  </p>
+  <p class="intro-sub">Software developer in Jeddah<br><b>Machine learning · Interactive 3D · Arabic games</b></p>
+  <a href="./studio/" style="display:inline-block;color:#102626;background:#f6d59d;padding:14px 25px;border-radius:30px;text-decoration:none;font:bold 16px Arial">Explore my work · رَوشَن ↗</a>
   <div class="intro-warning">
-    <div class="warn-title">// ACCESS PROTOCOL //</div>
-    My portfolio is not free to access.<br>
-    You must navigate a <span>maze</span> and solve <span>3 puzzles</span><br>
-    to prove you belong here.<br><br>
-    Use the <span>arrow buttons</span> to move.<br>
-    Find the <span>yellow "?"</span> secrets — solve each puzzle.<br>
-    Then reach the <span>cyan door "⬡"</span>.
+    <div class="warn-title">// OPTIONAL CHALLENGE //</div>
+    Want to play? Find the three yellow clues, solve the puzzles and reach the cyan door.
   </div>
   <button class="enter-btn" onclick="startMaze()">[ Enter the Maze ]</button>
 </div>
