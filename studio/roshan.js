@@ -1,11 +1,15 @@
 // Draw only on interaction or resize. All timber, screens and trim share one box geometry.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js'
 export function mount(host,state){
- const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+ const canvas=document.createElement('canvas')
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:true})
+ const renderer=context ? new T.WebGLRenderer({canvas,context,alpha:true,antialias:true}) : null
+ if(renderer){
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  renderer.toneMapping=T.ACESFilmicToneMapping
+ }
  const scene=new T.Scene(), cam=new T.OrthographicCamera(), windowBay=new T.Group()
  scene.add(windowBay)
  cam.position.set(0,-1.7,11)
@@ -58,6 +62,7 @@ export function mount(host,state){
  for(let i=-10;i<=10;i++)box(.18*i,1.84,.28,.106,.2,.38,light)
  for(let [y,w,d,c] of [[1.97,4.1,1.65,oak],[2.06,4.25,1.76,walnut],[2.13,4.38,1.86,light],[-1.88,4,1.5,dark],[-1.96,4.13,1.6,oak]])
    box(0,y,-.08,w,.09,d,c)
+ if(!renderer)return drawTimber(host,state,blocks,glass)
  for(const material of [wood,brass,glass]){
    const list=blocks.filter(b=>b.material===material)
    const mesh=new T.InstancedMesh(cube,material,list.length)
@@ -87,6 +92,52 @@ export function mount(host,state){
  fallback.style.visibility='hidden'
  renderer.domElement.addEventListener('webglcontextlost',()=>{fallback.style.visibility='visible';renderer.domElement.hidden=true})
  renderer.domElement.addEventListener('webglcontextrestored',()=>{fallback.style.visibility='hidden';renderer.domElement.hidden=false;render()})
+ new ResizeObserver(resize).observe(host)
+ return render
+}
+
+// Software projection for browsers without WebGL. Reuse the same timber transforms.
+function drawTimber(host,state,blocks,glass){
+ const canvas=document.createElement('canvas')
+ const pen=canvas.getContext('2d')
+ if(!pen)throw new Error('No canvas support')
+ const parts=blocks.map(({matrix,color,material})=>{
+   const corners=Array.from({length:8},(_,i)=>new T.Vector3(
+     (i&1)-.5,((i>>1)&1)-.5,((i>>2)&1)-.5
+   ).applyMatrix4(matrix))
+   return {corners,color,lit:material===glass}
+ })
+ const surfaces=[[4,5,7,6],[0,2,3,1],[1,3,7,5],[0,4,6,2],[2,6,7,3],[0,1,5,4]]
+ function render(){
+   const [angle,night]=state(),w=canvas.width,h=canvas.height
+   const rotation=new T.Matrix4().makeRotationFromEuler(new T.Euler(-.15,angle*Math.PI/180,0))
+   const sun=new T.Vector3(night?-4:4,6,5).normalize(),faces=[]
+   for(const {corners,color,lit} of parts){
+     const vs=corners.map(v=>v.clone().applyMatrix4(rotation))
+     for(const indices of surfaces){
+       const [a,b,c,d]=indices.map(i=>vs[i])
+       const n=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize()
+       if(n.z<=0)continue
+       const light=Math.max(0,n.dot(sun)),factor=night ? .29+light*.8 : .66+light*1.42
+       const fill=lit?(night?'#ffe7a6':'#ffc171'):color.clone().multiplyScalar(factor).getStyle()
+       faces.push({points:[a,b,c,d],depth:(a.z+c.z)/2,fill})
+     }
+   }
+   pen.clearRect(0,0,w,h)
+   pen.save();pen.translate(w/2,h/2);const k=Math.min(h/6.18,w/6)
+   pen.scale(k,-k)
+   for(const face of faces.sort((a,b)=>a.depth-b.depth)){
+     pen.fillStyle=face.fill;pen.beginPath()
+     for(const v of face.points)pen.lineTo(v.x,v.y)
+     pen.closePath();pen.fill()
+   }
+   pen.restore()
+ }
+ function resize(){
+   const scale=Math.min(devicePixelRatio,1.6)
+   canvas.width=host.clientWidth*scale;canvas.height=host.clientHeight*scale;render()
+ }
+ resize();host.append(canvas);host.querySelector('svg').style.visibility='hidden'
  new ResizeObserver(resize).observe(host)
  return render
 }
