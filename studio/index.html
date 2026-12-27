@@ -38,6 +38,24 @@
  <button id="quality" aria-pressed="false">وضع خفيف</button>
 </footer>
 </main>
+<section id="walk" hidden aria-label="الورشة">
+ <div id="look"></div>
+ <div id="loading" role="status"></div>
+ <div class="walkbar">
+  <button id="leave">× خروج</button>
+  <button id="resetView">⌂</button>
+ </div>
+ <div id="how"></div>
+ <div id="pad" aria-hidden="true"><i id="nub"></i></div>
+ <div class="dock" dir="ltr">
+  <div>
+   <button id="previousPlace">←</button>
+   <select id="places"></select>
+   <button id="nextPlace">→</button>
+  </div>
+  <button id="choose">فتح</button>
+ </div>
+</section>
 <dialog id="panel" aria-labelledby="paneltitle">
  <div class="bar"><h2 id="paneltitle">الفهرس</h2><button id="close" aria-label="إغلاق">×</button></div>
  <div id="inside"></div>

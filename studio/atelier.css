@@ -128,3 +128,32 @@ html[lang=en] #copy{font-size:clamp(16px,1.35vw,22px);line-height:1.55}
   [data-scene="0"] h1{font-size:55px}#figure{bottom:48.5%}
   .actions{margin-top:9px}.arrows button{width:38px;height:38px}
 }
+#walk{position:fixed;inset:0;z-index:20;background:#071613;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;--edge:clamp(14px,2.7vw,44px);--bottom:max(var(--edge),env(safe-area-inset-bottom))}
+#look,#look canvas,#loading{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;outline:none}
+#look canvas:active{cursor:grabbing}
+#loading{display:grid;place-items:center;background:#071613;text-align:center;padding:30px;color:#efd0a2;pointer-events:none;transition:opacity .4s}
+#walk.open #loading{opacity:0}
+.walkbar,.dock,#pad,#how,.spot{position:absolute}
+#walk:not(.open) :is(.dock,#how,#pad,.spot){display:none}
+.walkbar{inset-inline:var(--edge);top:max(var(--edge),env(safe-area-inset-top));display:flex;justify-content:space-between;pointer-events:none}
+#walk button,#walk select,#pad,.dock>div,#how{background:#041917c9;border:1px solid #e7be7c70;color:#fff2d8;font:15px/1.5 Plex,Arial,sans-serif;border-radius:40px;pointer-events:auto;padding:10px 17px;min-height:44px;backdrop-filter:blur(8px)}
+#walk button:hover{background:#704727}
+#walk .spot{transform:translate(-50%,-50%);padding:8px 17px;white-space:nowrap;border-color:#ffd597;box-shadow:0 2px 10px #150c0344}
+#walk .spot:before{content:'✧';color:#ffd080;margin-inline-end:9px}
+#pad{display:grid;place-items:center;left:var(--edge);bottom:var(--bottom);width:104px;height:104px;border-radius:50%;background:#02161361;touch-action:none;cursor:move}
+#nub{display:block;width:43px;height:43px;border-radius:50%;background:#ffe2ad;border:4px double #855725;pointer-events:none}
+.dock{right:var(--edge);bottom:var(--bottom);display:flex;gap:12px;align-items:center}
+.dock>div{display:flex;padding:0;align-items:center}
+#walk .dock>div button,#walk select{background:none;border:none;padding:6px 12px;cursor:pointer;font-size:17px}
+#walk select{font-size:15px;max-width:180px;text-align:center;appearance:none}#walk option{background:#152422}
+#walk #choose{background:#ffdeb2;color:#09211d}
+#how{left:50%;transform:translateX(-50%);top:var(--edge);font-size:13px;pointer-events:none}
+@media(max-width:830px){
+ #how{top:calc(max(var(--edge),env(safe-area-inset-top)) + 51px);font-size:12px;white-space:nowrap;padding:4px 12px;min-height:0}
+ .dock{flex-direction:column;gap:6px;align-items:end}
+ #walk select{max-width:121px;font-size:13px}
+ #walk .dock>div button{padding:6px 10px}
+ #walk button{font-size:14px}
+ #pad{width:86px;height:86px}
+}
+@media(max-height:480px){#how{display:none}.dock{flex-direction:row}#pad{width:80px;height:80px}}

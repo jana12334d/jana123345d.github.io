@@ -2,29 +2,32 @@ const $=id=>document.getElementById(id)
 const deck=$('deck'),panel=$('panel'),model=$('model'),motion=matchMedia('(prefers-reduced-motion:reduce)')
 const github='https://github.com/jana12334d/',li='https://www.linkedin.com/in/jana-mufti-80632827a/'
 const scenes=[
- ['home','JEDDAH   /   21°32′ N','رَوشَن','Roshan','أنا جنى مفتي. أبرمج ألعابًا عربية وأدوات للبيانات. وسِراج، غوّاص الورشة، يعرف الطريق لكل مشروع.','I’m Jana Mufti. I build Arabic games and data tools in Jeddah. Siraj, my little brass diver, keeps the workshop keys.','ابدأ الجولة','Explore','عنّي','About me'],
+ ['home','JEDDAH   /   21°32′ N','رَوشَن','Roshan','أنا جنى مفتي. أبرمج ألعابًا عربية وأدوات للبيانات. وسِراج، غوّاص الورشة، يعرف الطريق لكل مشروع.','I’m Jana Mufti. I build Arabic games and data tools in Jeddah. Siraj, my little brass diver, keeps the workshop keys.','ادخل الورشة','Walk inside','عنّي','About me'],
  ['dive','01   /   THREE.JS + WEBGL','مَن يتنفّس؟','Who Is Breathing?','على عمق ١٨٣ مترًا، تلقى ليان خوذة أختها المفقودة. نبضة السونار تكشف لها الطريق، وتكشف للمخلوق مكانها.','At 183 metres, Layan finds her sister’s missing helmet. One sonar pulse reveals the way forward and gives away her position.','شاهد اللعبة','Watch preview','آلية السونار','Sonar design'],
  ['hotel','02   /   GODOT + GDSCRIPT','قبل الرنّة الثالثة','Before the Third Bell','جدّة، ١٩٩٨. تقفل ريم الباب وتنجو. في الفصل التالي، تلعب بأختها اللي تركتها خلف الباب.','Jeddah, 1998. Reem locks the door to escape. In the next chapter, you play as the sister she left behind.','ادخل الفندق','Visit the hotel','مسارات اللعبة','Game systems'],
  ['pantry','03   /   THE LIVING PANTRY','مخزن البيت','The Living Pantry','وصفة تحتاج ست بيضات. لو عندك أربع، إيش ينضاف لقائمة التسوّق؟ جرّب الفكرة من مشروع تخرّجنا في جامعة عفّت.','A recipe needs six eggs. You have four. Try the shopping logic from our team’s senior project at Effat University.','جرّب المخزن','Try the pantry','عن المشروع','Project notes'],
  ['work','04   /   PYTHON + DATA','ورشة البيانات','Data workshop','٩٬٨٠٠ سطر في سجل المبيعات، لكن عدد الطلبات ٤٬٩٢٢ فقط. افتح الكود وشوف كيف يغيّر تعريف الطلب النتيجة.','9,800 rows in a sales export. Just 4,922 orders. See how grouping by order ID changes the answer.','استكشف الكود','Browse code','مؤشر الأداء','SLA demo']
 ]
 const backgrounds=['hall.webp','../projects/who-is-breathing/media/pursuit.jpg','../projects/before-the-third-bell/media/reception.jpg','pantry.webp']
+let walking=false,attempt=0
 let en=new URLSearchParams(location.search).get('lang')==='en',idx=0,light=!!navigator.connection?.saveData,angle=-.42,driver,loading=false,gesture,oldFocus
 const t=(a,b)=>en?b:a
 const route=()=>location.hash==='#performance'?4:Math.max(0,scenes.findIndex(s=>'#'+s[0]===location.hash))
 const rooms=[...document.querySelectorAll('.room')]
 function go(i){panel.close();i=(i+scenes.length)%scenes.length;if(i===idx)return;location.hash=scenes[i][0]}
 function setModel(){
+ if(walking&&driver)return
  const on=idx===0||idx===4
  $('figure').inert=!on
  if(!on||light||panel.open)model.dataset.paused='1';else delete model.dataset.paused
  if(!light&&on&&!driver&&!loading){
   loading=true
   import('./bell.js').then(m=>{
-    if(!light){driver=m.openBell(model,motion);driver(angle,idx,false)}
-  }).catch(()=>{light=true;model.classList.add('still');$('quality').textContent=t('إعادة المحاولة','Retry 3D');$('quality').setAttribute('aria-pressed','true');document.querySelector('.hint').textContent=t('اضغط لفتح الفهرس','Tap for index')}).finally(()=>loading=false)
+    if(!light){driver=m.openBell(model,motion);driver(angle,idx,false);if(walking)launch()}
+  }).catch(err=>{console.error(err);if(walking)failed();light=true;if(idx===0){$('action').textContent=t('جولة خفيفة','Light tour');$('action').href='#dive'}model.classList.add('still');$('quality').textContent=t('إعادة المحاولة','Retry 3D');$('quality').setAttribute('aria-pressed','true');document.querySelector('.hint').textContent=t('اضغط لفتح الفهرس','Tap for index')}).finally(()=>loading=false)
  }
  model.classList.toggle('still',light)
+ if(idx===0&&light){$('action').textContent=t('جولة خفيفة','Light tour');$('action').href='#dive'}
  if(on&&!light&&!panel.open)driver?.(angle,idx,false)
 }
 function update(){
@@ -46,7 +49,7 @@ function update(){
  $('copy').textContent=t(s[4],s[5])
  $('action').textContent=t(s[6],s[7])
  $('more').textContent=t(s[8],s[9])
- $('action').href=['#dive','../projects/who-is-breathing/?lang='+t('ar','en'),'../projects/before-the-third-bell/?lang='+t('ar','en'),'#pantry','#work'][idx]
+ $('action').href=['#room','../projects/who-is-breathing/?lang='+t('ar','en'),'../projects/before-the-third-bell/?lang='+t('ar','en'),'#pantry','#work'][idx]
  for(let [n,btn] of [...$('steps').children].entries()){
   btn.setAttribute('aria-current',n===idx)
   btn.setAttribute('aria-label',t(scenes[n][2],scenes[n][3]))
@@ -75,6 +78,7 @@ function show(title,copy='',rows=[]){
  inside.scrollTop=0;panel.scrollTop=0;setModel()
 }
 function catalog(){show(t('فهرس الورشة','Workshop index'),'',[
+ [t("المشي في الورشة","Walk inside"),()=>{panel.close();location.hash="room"}],
  ...scenes.map((s,n)=>[t(s[2],s[3]),()=>go(n)]),
  [t('الأداء التقني','IT performance'),()=>calc(true)],
  [t('عن جنى والتواصل','About & contact'),about],[t('تجربة النافذة الخشبية','Original wooden window'),'./window.html'],[t('المتاهة الأصلية','Original maze'),'../']])}
@@ -100,7 +104,7 @@ $('catalog').onclick=catalog
 $('lang').onclick=()=>{en=!en;let url=new URL(location.href);url.searchParams.set('lang',t('ar','en'));history.replaceState(null,'',url);update()}
 $('close').onclick=()=>panel.close()
 panel.onclick=e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}}
-panel.onclose=()=>{setModel();if(oldFocus?.isConnected)oldFocus.focus({preventScroll:true})}
+panel.onclose=()=>{if(walking)driver?.refresh();setModel();if(oldFocus?.isConnected)oldFocus.focus({preventScroll:true})}
 $('action').onclick=e=>{if(idx>=3){e.preventDefault();idx===3?calc(false):code()}}
 $('more').onclick=()=>[about,()=>location.assign(github+'who-is-breathing-showcase'),()=>location.assign(github+'before-the-third-bell-showcase'),()=>show('The Living Pantry',t('صمّم فريقنا تطبيقًا لمشاركة مخزون البيت ومتابعة الصلاحية واقتراح وصفات من المكونات المتوفرة. التجربة هنا تحاكي حساب النقص فقط، وما ترتبط بأي حساب منزلي.','Our team built shared inventory, expiry reminders and recipe ideas. This sample demonstrates just the shortfall calculation, with no household connection.'),[[t('جرّب المخزن','Try demo'),()=>calc(false)]]),()=>calc(true)][idx]()
 $('next').onclick=()=>go(idx+1);$('prev').onclick=()=>go(idx-1)
@@ -123,12 +127,60 @@ deck.addEventListener('touchend',e=>{
  else if(!swipe[2]&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))go(idx-Math.sign(dx))
  swipe=null
 },{passive:true})
-window.addEventListener('keydown',e=>{if(panel.open||e.altKey||e.metaKey||e.ctrlKey)return
+window.addEventListener('keydown',e=>{if(walking||panel.open||e.altKey||e.metaKey||e.ctrlKey)return
  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(idx+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1))}})
-function enter(){if(panel.open)panel.close();update();if(location.hash==='#performance')calc(true)}
+
+function leave(){location.hash='home'}
+function failed(){
+ $('loading').textContent=t('العرض ثلاثي الأبعاد غير متاح هنا. ارجع للمشاريع لفتح النسخة الخفيفة.','3D is unavailable here. Return to the light tour to see the projects.')
+ $('leave').textContent=t('العودة للمشاريع','Return to projects')
+ $('walk').classList.remove('open')
+}
+function launch(){
+ if(!walking||!driver)return
+ try{driver.enter({root:$('walk'),exit:leave,open:openPlace,english:en})}
+ catch(err){console.error(err);driver.leave();failed()}
+}
+function openPlace(i){
+ if(i===0){about();return}
+ if(i===1||i===2){filmFor(i);return}
+ if(i===3){calc(false);return}
+ code()
+}
+function enter(){
+ if(panel.open)panel.close()
+ ++attempt
+ if(location.hash==='#room'){
+  light=false;walking=true
+  document.documentElement.lang=t("ar","en");document.documentElement.dir=t("rtl","ltr")
+  $('walk').hidden=false;deck.inert=true;deck.style.visibility='hidden'
+  $('walk').setAttribute('aria-label',t('ورشة سراج','Siraj’s workshop'))
+  $('loading').textContent=t('نفتح شبابيك الورشة…','Opening the shutters…')
+  $('leave').textContent=t('×  خروج','×  Exit')
+  $('resetView').textContent=t('العودة للمكتب','Desk view')
+  $('places').setAttribute('aria-label',t('اختر المحطة','Choose a stop'))
+  $('previousPlace').setAttribute('aria-label',t('السابق','Previous'))
+  $('nextPlace').setAttribute('aria-label',t('التالي','Next'))
+  $('choose').textContent=t('افتح المحطة','Open stop')
+  $('how').textContent=matchMedia('(pointer:coarse)').matches?t('حرّك الدائرة للمشي واسحب للنظر','Move with the pad · Drag to look'):t('امشِ بمفاتيح WASD واسحب للنظر','WASD to walk · Drag to look')
+  if(driver)launch()
+  else{idx=0;setModel()}
+  const ticket=attempt
+  setTimeout(()=>{if(walking&&attempt===ticket&&!driver)failed()},30000)
+  return
+ }
+ if(walking){
+  walking=false;deck.inert=false;deck.style.visibility='';driver?.leave();$('walk').hidden=true
+ }
+ update()
+ if(location.hash==='#performance')calc(true)
+}
+$('leave').onclick=leave
+
 window.addEventListener('hashchange',enter)
 enter()
-$('play').onclick=()=>{
+$('play').onclick=()=>filmFor(idx)
+function filmFor(idx){
  if(idx!==1&&idx!==2)return
  const file=idx===1?'who-is-breathing':'before-the-third-bell'
  show(scenes[idx][en?3:2],t('لقطات من داخل اللعبة. انتبه لتغيّر الإضاءة والأصوات المفاجئة.','In-engine preview with changing light and sudden sounds.'))

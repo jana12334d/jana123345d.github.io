@@ -1,3 +1,4 @@
+import {navigator3D} from "./walk.js"
 // Siraj, a clockwork pearl diver. Distances are in local model units.
 import * as T from "three"
 export function openBell(host,motion){
@@ -108,8 +109,10 @@ export function openBell(host,motion){
  let floor=mesh(stage,new T.PlaneGeometry(5.3,4.6),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}),-.27,-1.81,0);floor.rotation.x=-PI/2
  const shade=mesh(stage,new T.PlaneGeometry(2.4,1.7),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}),0,-1.334,0);shade.rotation.x=-PI/2
  let yaw=-.42,target=-.42,x=0,y=0,spin=0,sceneIndex=0,last=-100,active=true,wake=0
- function size(){gl.setPixelRatio(Math.min(devicePixelRatio,1.65,1152/host.clientWidth));gl.setSize(host.clientWidth,host.clientWidth,false)}
+ let navigatorRoom,inside=false
+ function size(){if(inside)return;gl.setPixelRatio(Math.min(devicePixelRatio,1.65,1152/host.clientWidth));gl.setSize(host.clientWidth,host.clientWidth,false)}
  function draw(ms){
+  if(inside||host.closest('[inert]'))return
   let t=motion.matches?0:ms*.001
   yaw+= (target-yaw)*(motion.matches?1:.13)
   stage.rotation.y=.066+Math.sin(t*.55)*.041
@@ -136,5 +139,16 @@ export function openBell(host,motion){
  motion.addEventListener('change',()=>frame(performance.now()))
  window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!motion.matches){x=e.clientX/innerWidth*2-1;y=e.clientY/innerHeight*2-1}})
  frame(performance.now())
- return (angle,index,hello)=>{target=angle;if(hello)wake=1;if(sceneIndex!==index){spin=index*PI/3;sceneIndex=index}if(motion.matches)draw(0)}
+ const update=(angle,index,hello)=>{target=angle;if(hello)wake=1;if(sceneIndex!==index){spin=index*PI/3;sceneIndex=index}if(motion.matches)draw(0)}
+
+ update.enter=api=>{
+  if(!navigatorRoom)navigatorRoom=navigator3D(gl,stage,env,canvas,motion,api)
+  inside=true;navigatorRoom.start(api.english)
+ }
+ update.leave=()=>{
+  if(!inside)return
+  navigatorRoom.stop();inside=false;host.append(gl.domElement);size();draw(performance.now())
+ }
+ update.refresh=()=>navigatorRoom?.refresh()
+ return update
 }
