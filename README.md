@@ -2,7 +2,21 @@
 
 I build interactive software in Jeddah. My projects range from data pipelines in Python to a hotel in Godot where enemies can follow the sound of your footsteps.
 
-[Enter my portfolio](https://jana12334d.github.io/jana123345d.github.io/) &nbsp; / &nbsp; [GitHub](https://github.com/jana12334d)
+[Open رَوشَن · Interactive studio](https://jana12334d.github.io/jana123345d.github.io/studio/) &nbsp; / &nbsp; [Play the maze](https://jana12334d.github.io/jana123345d.github.io/) &nbsp; / &nbsp; [GitHub](https://github.com/jana12334d)
+
+## Inside the roshan
+
+[Three.js model](studio/roshan.js) · [Interface and calculations](studio/index.html)
+
+The three instanced groups share one box geometry. Change the angle by dragging or using the arrow keys on the slider. Switching daylight changes both the direction of the light and the glow behind the grille. The model renders on demand. Reduced motion disables scroll rotation, and data saver skips the 3D download. The SVG version remains available if WebGL or the CDN fails.
+
+| Check | Expected result |
+| --- | --- |
+| Set stock to 4, then 8 | The list asks for 2 eggs, then 0. |
+| Move on-time completions from 94 to 95 | The example reaches its fictional target. |
+| Disable the Three.js request | The illustrated screen and both calculators still work. |
+
+The examples are standalone demonstrations. They do not connect to the household app or to company data.
 
 ## Featured games
 
@@ -36,4 +50,4 @@ A survival horror game set in Jeddah in 1998. Lock a door as one character, then
 
 ## About this repository
 
-The main portfolio opens with a maze. You can explore both games directly through the links above. To run the site locally, start a static server in the repository root with `python3 -m http.server 8000`, then open [localhost](http://localhost:8000/).
+The landing page offers a direct studio link and an optional maze. You can explore both games directly through the links above. To run the site locally, start a static server in the repository root with `python3 -m http.server 8000`, then open [localhost](http://localhost:8000/).
