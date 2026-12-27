@@ -8,7 +8,7 @@ I build interactive software in Jeddah. My projects range from data pipelines in
 
 [Three.js model](studio/roshan.js) · [Interface and calculations](studio/index.html)
 
-The three instanced groups share one box geometry. Change the angle by dragging or using the arrow keys on the slider. Switching daylight changes both the direction of the light and the glow behind the grille. The model renders on demand. Reduced motion disables scroll rotation, and data saver skips the 3D download. The SVG version remains available if WebGL or the CDN fails.
+The three instanced groups share one box geometry. Change the angle by dragging or using the arrow keys on the slider. Switching daylight changes both the direction of the light and the glow behind the grille. The model renders on demand. Reduced motion disables scroll rotation, and data saver skips the 3D download. Browsers without WebGL project the same geometry in Canvas 2D. A lightweight SVG remains available if the library cannot load.
 
 | Check | Expected result |
 | --- | --- |
